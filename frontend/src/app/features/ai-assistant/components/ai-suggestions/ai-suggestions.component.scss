@@ -1,0 +1,204 @@
+// ── Loading ───────────────────────────────────────────────────────────────────
+.ai-loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.ai-thinking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  p { color: var(--text-secondary); font-weight: 600; margin: 0; }
+}
+
+.thinking-dots {
+  display: flex;
+  gap: 6px;
+  span {
+    width: 12px;
+    height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: pulse 1.3s infinite;
+    &:nth-child(2) { animation-delay: .2s; background: var(--primary-light); }
+    &:nth-child(3) { animation-delay: .4s; background: var(--accent); }
+  }
+}
+
+// ── AI message ────────────────────────────────────────────────────────────────
+.ai-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  font-weight: 600;
+
+  mat-icon { flex-shrink: 0; font-size: 22px; width: 22px; height: 22px; }
+  p { margin: 0; font-size: 15px; line-height: 1.5; }
+
+  &.match-excellent { background: #e8f5e9; color: #2e7d32; mat-icon { color: #43a047; } }
+  &.match-good      { background: #fff3e0; color: #e65100; mat-icon { color: #fb8c00; } }
+  &.match-partial   { background: #e3f2fd; color: #1565c0; mat-icon { color: #1976d2; } }
+}
+
+// ── Provided ingredients ──────────────────────────────────────────────────────
+.provided-ingredients {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .provided-label { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+
+  .provided-chip {
+    background: #f3e5f5 !important;
+    color: #6a1b9a !important;
+    font-size: 12px;
+  }
+}
+
+// ── Suggestion grid ───────────────────────────────────────────────────────────
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.suggestion-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition: box-shadow 200ms, transform 200ms;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+  }
+}
+
+.match-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(4px);
+  z-index: 1;
+
+  mat-icon { font-size: 13px; width: 13px; height: 13px; color: #ffd54f; }
+
+  &.high { background: rgba(46,125,50,.85); }
+}
+
+.suggestion-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.suggestion-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h3 { margin: 0; font-size: .95rem; font-weight: 800; color: var(--text-primary); }
+  p  { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+}
+
+.category-pill {
+  display: inline-block;
+  background: #ffe0b2;
+  color: #e65100;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  align-self: flex-start;
+}
+
+// ── Ingredient lists ──────────────────────────────────────────────────────────
+.ing-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    margin-right: 2px;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+
+  span {
+    background: #f5f5f5;
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: capitalize;
+  }
+
+  &.matched strong { color: #2e7d32; }
+  &.matched span   { background: #e8f5e9; color: #2e7d32; }
+  &.missing strong { color: #c62828; }
+  &.missing span   { background: #fce4ec; color: #c62828; }
+}
+
+// ── Card footer ───────────────────────────────────────────────────────────────
+.card-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex: 1;
+  mat-icon { font-size: 14px; width: 14px; height: 14px; color: var(--primary); }
+}
+
+.view-btn {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  height: 32px !important;
+}
+
+// ── No results ────────────────────────────────────────────────────────────────
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 24px;
+  gap: 16px;
+  text-align: center;
+  .no-results-emoji { font-size: 64px; }
+  p { color: var(--text-secondary); max-width: 420px; margin: 0; }
+}

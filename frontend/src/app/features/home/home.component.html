@@ -1,0 +1,118 @@
+<!-- ═══ HERO SECTION ═══════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-content container">
+    <div class="hero-text fade-in-up">
+      <h1 class="hero-title">
+        Your <span class="accent">AI-Powered</span><br>Recipe Assistant
+      </h1>
+      <p class="hero-subtitle">
+        Tell us what's in your fridge and we'll suggest perfect recipes instantly.
+        Discover, cook, and save your favourites.
+      </p>
+      <div class="hero-actions">
+        <a mat-raised-button class="btn-hero-primary" routerLink="/ai-assistant">
+          <mat-icon>auto_awesome</mat-icon> Try AI Suggestions
+        </a>
+        <a mat-stroked-button class="btn-hero-secondary" routerLink="/recipes">
+          <mat-icon>menu_book</mat-icon> Browse All Recipes
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual fade-in-up">
+      <div class="hero-card">
+        <div class="hero-card-icon">🤖</div>
+        <p>"I have eggs, tomatoes &amp; cheese…"</p>
+        <div class="typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="ai-result">
+          <mat-icon color="accent">auto_awesome</mat-icon>
+          Classic Tomato Omelette — 95% match!
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS STRIP ════════════════════════════════════════════════════════ -->
+<section class="stats-strip">
+  <div class="container stats-grid">
+    <div *ngFor="let s of stats" class="stat-item">
+      <mat-icon>{{ s.icon }}</mat-icon>
+      <span class="stat-value">{{ s.value }}</span>
+      <span class="stat-label">{{ s.label }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIES ══════════════════════════════════════════════════════════ -->
+<section class="categories-section container">
+  <h2 class="section-title">Browse by Category</h2>
+  <div class="categories-grid">
+    <button
+      *ngFor="let cat of categories"
+      class="category-card"
+      (click)="browseCategory(cat.value)"
+      appHighlight
+    >
+      <span class="cat-emoji">{{ cat.icon }}</span>
+      <span class="cat-label">{{ cat.label }}</span>
+    </button>
+  </div>
+</section>
+
+<!-- ═══ FEATURED RECIPES ════════════════════════════════════════════════════ -->
+<section class="featured-section container">
+  <div class="section-header">
+    <h2 class="section-title">Featured Recipes</h2>
+    <a mat-button color="primary" routerLink="/recipes">View All <mat-icon>arrow_forward</mat-icon></a>
+  </div>
+
+  <!-- Loading skeletons -->
+  <div *ngIf="isLoading" class="recipes-grid">
+    <div *ngFor="let _ of [1,2,3,4,5,6]" class="skeleton-card">
+      <div class="skeleton" style="height:200px;border-radius:12px 12px 0 0"></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div class="skeleton" style="height:14px;width:40%"></div>
+        <div class="skeleton" style="height:20px;width:80%"></div>
+        <div class="skeleton" style="height:14px;width:100%"></div>
+        <div class="skeleton" style="height:14px;width:65%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <app-error-message
+    *ngIf="error && !isLoading"
+    [message]="error"
+    (retry)="loadFeaturedRecipes()"
+  ></app-error-message>
+
+  <!-- Recipe grid -->
+  <div *ngIf="!isLoading && !error" class="recipes-grid">
+    <app-recipe-card
+      *ngFor="let recipe of featuredRecipes"
+      [recipe]="recipe"
+      (viewRecipe)="navigateToRecipe($event)"
+      class="fade-in-up"
+    ></app-recipe-card>
+  </div>
+</section>
+
+<!-- ═══ AI PROMO BANNER ═════════════════════════════════════════════════════ -->
+<section class="ai-promo container">
+  <div class="ai-promo-inner">
+    <div class="ai-promo-text">
+      <h2>Let AI Do the Hard Work</h2>
+      <p>
+        Enter the ingredients you have on hand and our AI will suggest the
+        best matching recipes — complete with a match score, missing ingredients,
+        and step-by-step instructions.
+      </p>
+      <a mat-raised-button color="primary" routerLink="/ai-assistant">
+        <mat-icon>auto_awesome</mat-icon> Get AI Suggestions
+      </a>
+    </div>
+    <div class="ai-promo-emoji">🤖</div>
+  </div>
+</section>

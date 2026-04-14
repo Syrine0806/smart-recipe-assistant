@@ -1,0 +1,70 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 0 32px;
+  flex-wrap: wrap;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    flex: 1;
+
+    .header-icon { color: #e53935; font-size: 2rem; width: 2rem; height: 2rem; }
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+}
+
+.clear-btn { flex-shrink: 0; }
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 24px;
+  gap: 14px;
+  text-align: center;
+
+  .empty-emoji { font-size: 72px; }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  p {
+    color: var(--text-secondary);
+    max-width: 380px;
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+.empty-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+// ── Grid ──────────────────────────────────────────────────────────────────────
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+  padding-bottom: 64px;
+}

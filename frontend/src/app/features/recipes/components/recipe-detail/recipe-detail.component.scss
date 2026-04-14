@@ -1,0 +1,264 @@
+.detail-loading { padding: 80px 0; }
+
+// ── Hero ─────────────────────────────────────────────────────────────────────
+.detail-hero {
+  height: 420px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+
+  @media (max-width: 600px) { height: 280px; }
+}
+
+.detail-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 60%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 32px;
+
+  .container { position: relative; }
+}
+
+.back-btn {
+  position: absolute !important;
+  top: -340px;
+  left: 24px;
+  background: rgba(255,255,255,.15) !important;
+  backdrop-filter: blur(4px);
+  color: #fff !important;
+
+  @media (max-width: 600px) { top: -220px; }
+}
+
+.detail-title {
+  color: #fff;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  margin: 0 0 12px;
+  line-height: 1.2;
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .meta-tag {
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .star-rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    mat-icon { font-size: 16px; width: 16px; height: 16px; color: #ffa726; }
+    span { color: #fff; font-size: 13px; font-weight: 700; margin-left: 4px; }
+  }
+}
+
+// ── Body ─────────────────────────────────────────────────────────────────────
+.detail-body { padding: 32px 0 64px; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 28px;
+  align-items: start;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.recipe-description {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+}
+
+// ── Quick stats ───────────────────────────────────────────────────────────────
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+
+  @media (max-width: 480px) { grid-template-columns: repeat(2, 1fr); }
+}
+
+.qs-item {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+
+  mat-icon { color: var(--primary); font-size: 22px; width: 22px; height: 22px; }
+  .qs-value { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+  .qs-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+}
+
+// ── Section cards ─────────────────────────────────────────────────────────────
+.section-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  mat-icon { color: var(--primary); }
+}
+
+.section-hint { font-size: 12px; color: var(--text-hint); margin: 0 0 16px; }
+
+// ── Ingredients ───────────────────────────────────────────────────────────────
+.ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ingredient-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 200ms;
+  font-size: 14px;
+  color: var(--text-primary);
+  text-transform: capitalize;
+
+  &.checked {
+    text-decoration: line-through;
+    color: var(--text-hint);
+    .check-icon { color: var(--accent); }
+  }
+
+  .check-icon { color: #bdbdbd; font-size: 18px; width: 18px; height: 18px; transition: color 200ms; }
+}
+
+// ── Nutrition ─────────────────────────────────────────────────────────────────
+.nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.nutr-item {
+  text-align: center;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 12px 8px;
+
+  .nutr-value { display: block; font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+  .nutr-label { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px; text-transform: uppercase; }
+}
+
+// ── Action buttons ────────────────────────────────────────────────────────────
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.fav-action-btn {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  height: 44px !important;
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────────────
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step-item {
+  display: grid;
+  grid-template-columns: 32px 1fr 24px;
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 200ms;
+
+  &:hover { background: #f5f5f5; }
+
+  &.step-done {
+    background: #e8f5e9;
+    .step-number { background: var(--accent); }
+    .step-text { color: var(--text-hint); text-decoration: line-through; }
+    .step-check { color: var(--accent); }
+  }
+}
+
+.step-number {
+  width: 32px;
+  height: 32px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background 200ms;
+}
+
+.step-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  transition: color 200ms;
+}
+
+.step-check {
+  color: #bdbdbd;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin-top: 6px;
+  transition: color 200ms;
+}
+
+// ── Tags ──────────────────────────────────────────────────────────────────────
+.tags-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  .recipe-tag { background: #ffe0b2; color: #e65100; font-size: 12px; }
+}

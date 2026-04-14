@@ -1,0 +1,81 @@
+<!-- Loading state -->
+<div *ngIf="isLoading" class="ai-loading fade-in-up">
+  <div class="ai-thinking">
+    <div class="thinking-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <p>AI is analysing your ingredients…</p>
+  </div>
+</div>
+
+<!-- Results -->
+<div *ngIf="!isLoading && suggestions.length > 0" class="suggestions-container fade-in-up">
+
+  <!-- AI message banner -->
+  <div class="ai-message" [ngClass]="matchClass">
+    <mat-icon>auto_awesome</mat-icon>
+    <p>{{ message }}</p>
+  </div>
+
+  <!-- Ingredients provided pills -->
+  <div class="provided-ingredients">
+    <span class="provided-label">Your ingredients:</span>
+    <mat-chip *ngFor="let ing of ingredientsProvided" class="provided-chip">{{ ing }}</mat-chip>
+  </div>
+
+  <!-- Suggestion cards -->
+  <div class="suggestions-grid">
+    <div
+      *ngFor="let recipe of suggestions; let i = index"
+      class="suggestion-card fade-in-up"
+      [style.animation-delay]="(i * 80) + 'ms'"
+    >
+      <!-- Match score badge -->
+      <div class="match-badge" [class.high]="(recipe.matchScore ?? 0) >= 70">
+        <mat-icon>auto_awesome</mat-icon>
+        {{ recipe.matchScore }}% match
+      </div>
+
+      <img
+        [src]="recipe.image"
+        [alt]="recipe.title"
+        class="suggestion-img"
+        loading="lazy"
+        (error)="$any($event.target).src='https://via.placeholder.com/400x200?text=Recipe'"
+      />
+
+      <div class="suggestion-body">
+        <span class="category-pill">{{ recipe.category | titlecase }}</span>
+        <h3>{{ recipe.title }}</h3>
+        <p>{{ recipe.description | truncate:90 }}</p>
+
+        <!-- Matched/Missing ingredients -->
+        <div *ngIf="recipe.matchedIngredients?.length" class="ing-list matched">
+          <strong><mat-icon>check_circle</mat-icon> Have:</strong>
+          <span *ngFor="let i of recipe.matchedIngredients">{{ i }}</span>
+        </div>
+        <div *ngIf="recipe.missingIngredients?.length" class="ing-list missing">
+          <strong><mat-icon>add_shopping_cart</mat-icon> Need:</strong>
+          <span *ngFor="let i of recipe.missingIngredients">{{ i }}</span>
+        </div>
+
+        <div class="card-footer">
+          <span class="stat"><mat-icon>schedule</mat-icon>{{ recipe.cookTime + recipe.prepTime }} min</span>
+          <span class="stat"><mat-icon>local_fire_department</mat-icon>{{ recipe.calories }} cal</span>
+          <button mat-raised-button color="primary" class="view-btn" (click)="viewRecipe(recipe.id)">
+            View Recipe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- No results -->
+<div *ngIf="!isLoading && suggestions.length === 0 && message" class="no-results fade-in-up">
+  <div class="no-results-emoji">🤔</div>
+  <p>{{ message }}</p>
+  <button mat-raised-button color="primary" (click)="tryAgain.emit()">
+    <mat-icon>refresh</mat-icon> Try Different Ingredients
+  </button>
+</div>

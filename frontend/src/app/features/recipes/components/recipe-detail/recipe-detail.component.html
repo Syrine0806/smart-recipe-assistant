@@ -1,0 +1,160 @@
+<!-- Loading -->
+<div *ngIf="isLoading" class="detail-loading container">
+  <app-loading-spinner message="Loading recipe…"></app-loading-spinner>
+</div>
+
+<!-- Error -->
+<div *ngIf="error && !isLoading" class="container">
+  <app-error-message [message]="error" (retry)="ngOnInit()"></app-error-message>
+  <div style="text-align:center;margin-top:16px">
+    <button mat-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Back to Recipes
+    </button>
+  </div>
+</div>
+
+<!-- Recipe detail -->
+<div *ngIf="recipe && !isLoading" class="recipe-detail fade-in-up">
+
+  <!-- Hero image -->
+  <div class="detail-hero" [style.backgroundImage]="'url(' + recipe.image + ')'">
+    <div class="detail-hero-overlay">
+      <div class="container">
+        <button mat-icon-button class="back-btn" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h1 class="detail-title">{{ recipe.title }}</h1>
+        <div class="detail-meta">
+          <mat-chip [ngClass]="recipe.difficulty | difficultyLabel:'class'">
+            {{ recipe.difficulty | difficultyLabel }}
+          </mat-chip>
+          <span class="meta-tag">{{ recipe.category | titlecase }}</span>
+
+          <div class="star-rating">
+            <mat-icon *ngFor="let _ of stars">star</mat-icon>
+            <mat-icon *ngFor="let _ of emptyStars">star_border</mat-icon>
+            <span>{{ recipe.rating }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container detail-body">
+    <div class="detail-grid">
+
+      <!-- ═══ LEFT COLUMN ════════════════════════════════════════════ -->
+      <div class="detail-left">
+
+        <!-- Description -->
+        <p class="recipe-description">{{ recipe.description }}</p>
+
+        <!-- Quick stats -->
+        <div class="quick-stats">
+          <div class="qs-item">
+            <mat-icon>schedule</mat-icon>
+            <span class="qs-value">{{ recipe.prepTime + recipe.cookTime }} min</span>
+            <span class="qs-label">Total Time</span>
+          </div>
+          <div class="qs-item">
+            <mat-icon>local_fire_department</mat-icon>
+            <span class="qs-value">{{ recipe.calories }}</span>
+            <span class="qs-label">Calories</span>
+          </div>
+          <div class="qs-item">
+            <mat-icon>people</mat-icon>
+            <span class="qs-value">{{ recipe.servings }}</span>
+            <span class="qs-label">Servings</span>
+          </div>
+          <div class="qs-item">
+            <mat-icon>timer</mat-icon>
+            <span class="qs-value">{{ recipe.cookTime }} min</span>
+            <span class="qs-label">Cook Time</span>
+          </div>
+        </div>
+
+        <!-- Ingredients -->
+        <div class="section-card">
+          <h2 class="section-title">
+            <mat-icon>shopping_basket</mat-icon> Ingredients
+          </h2>
+          <p class="section-hint">Tap to check off what you have</p>
+          <ul class="ingredient-list">
+            <li
+              *ngFor="let ing of recipe.ingredients"
+              class="ingredient-item"
+              [class.checked]="checkedIngredients.has(ing)"
+              (click)="toggleIngredient(ing)"
+              appHighlight
+            >
+              <mat-icon class="check-icon">{{ checkedIngredients.has(ing) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              {{ ing }}
+            </li>
+          </ul>
+        </div>
+
+        <!-- Nutrition info -->
+        <div *ngIf="recipe.nutritionInfo" class="section-card nutrition-card">
+          <h2 class="section-title"><mat-icon>nutrition</mat-icon> Nutrition per Serving</h2>
+          <div class="nutrition-grid">
+            <div class="nutr-item">
+              <span class="nutr-value">{{ recipe.nutritionInfo.protein }}g</span>
+              <span class="nutr-label">Protein</span>
+            </div>
+            <div class="nutr-item">
+              <span class="nutr-value">{{ recipe.nutritionInfo.carbs }}g</span>
+              <span class="nutr-label">Carbs</span>
+            </div>
+            <div class="nutr-item">
+              <span class="nutr-value">{{ recipe.nutritionInfo.fat }}g</span>
+              <span class="nutr-label">Fat</span>
+            </div>
+            <div class="nutr-item">
+              <span class="nutr-value">{{ recipe.nutritionInfo.fiber }}g</span>
+              <span class="nutr-label">Fiber</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ RIGHT COLUMN ═══════════════════════════════════════════ -->
+      <div class="detail-right">
+
+        <!-- Action buttons -->
+        <div class="action-buttons">
+          <button
+            mat-raised-button
+            [color]="isFavorite ? 'warn' : 'primary'"
+            class="fav-action-btn"
+            (click)="toggleFavorite()"
+          >
+            <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+            {{ isFavorite ? 'Saved' : 'Save Recipe' }}
+          </button>
+        </div>
+
+        <!-- Instructions -->
+        <div class="section-card">
+          <h2 class="section-title"><mat-icon>format_list_numbered</mat-icon> Instructions</h2>
+          <ol class="steps-list">
+            <li
+              *ngFor="let step of recipe.instructions; let i = index"
+              class="step-item"
+              [class.step-done]="checkedSteps.has(i)"
+              (click)="toggleStep(i)"
+            >
+              <div class="step-number">{{ i + 1 }}</div>
+              <p class="step-text">{{ step }}</p>
+              <mat-icon class="step-check">{{ checkedSteps.has(i) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Tags -->
+        <div *ngIf="recipe.tags?.length" class="tags-section">
+          <mat-chip *ngFor="let tag of recipe.tags" class="recipe-tag">{{ tag }}</mat-chip>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+.page-header {
+  text-align: center;
+  padding: 48px 0 32px;
+  h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 8px; color: var(--text-primary); }
+  p  { color: var(--text-secondary); margin: 0; }
+}
+
+.results-count {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+  padding-bottom: 64px;
+}
+
+.skeleton-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 24px;
+  gap: 12px;
+  text-align: center;
+
+  .empty-emoji { font-size: 64px; }
+  h3 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+  p  { color: var(--text-secondary); margin: 0; }
+}

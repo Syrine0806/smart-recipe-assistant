@@ -1,0 +1,114 @@
+<div class="auth-page">
+  <div class="auth-card fade-in-up">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <span class="logo-emoji">🍳</span>
+      <h1>Smart Recipe</h1>
+      <p>AI-powered cooking assistant</p>
+    </div>
+
+    <!-- Demo hint -->
+    <div class="demo-hint" *ngIf="activeTab === 'login'">
+      <mat-icon>info_outline</mat-icon>
+      <span>Demo: <strong>demo&#64;example.com</strong> / <strong>demo123</strong></span>
+    </div>
+
+    <!-- Tabs -->
+    <mat-tab-group
+      [selectedIndex]="selectedTabIndex"
+      (selectedIndexChange)="onTabChange($event)"
+      color="primary"
+    >
+      <!-- ═══ LOGIN TAB ═══ -->
+      <mat-tab label="Sign In">
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="auth-form" novalidate>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error>{{ getError(loginForm, 'email') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="current-password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error>{{ getError(loginForm, 'password') }}</mat-error>
+          </mat-form-field>
+
+          <!-- Error -->
+          <div *ngIf="errorMessage" class="form-error">
+            <mat-icon>error_outline</mat-icon> {{ errorMessage }}
+          </div>
+
+          <button
+            mat-raised-button color="primary"
+            type="submit"
+            class="submit-btn"
+            [disabled]="isLoading"
+          >
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isLoading">login</mat-icon>
+            {{ isLoading ? 'Signing In…' : 'Sign In' }}
+          </button>
+        </form>
+      </mat-tab>
+
+      <!-- ═══ REGISTER TAB ═══ -->
+      <mat-tab label="Create Account">
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="auth-form" novalidate>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="Chef Mario">
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error>{{ getError(registerForm, 'username') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="you@example.com">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error>{{ getError(registerForm, 'email') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input matInput [type]="hideRegisterPassword ? 'password' : 'text'" formControlName="password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hideRegisterPassword = !hideRegisterPassword">
+              <mat-icon>{{ hideRegisterPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>Minimum 6 characters</mat-hint>
+            <mat-error>{{ getError(registerForm, 'password') }}</mat-error>
+          </mat-form-field>
+
+          <!-- Error -->
+          <div *ngIf="errorMessage" class="form-error">
+            <mat-icon>error_outline</mat-icon> {{ errorMessage }}
+          </div>
+
+          <button
+            mat-raised-button color="primary"
+            type="submit"
+            class="submit-btn"
+            [disabled]="isLoading"
+          >
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isLoading">person_add</mat-icon>
+            {{ isLoading ? 'Creating Account…' : 'Create Account' }}
+          </button>
+        </form>
+      </mat-tab>
+    </mat-tab-group>
+
+    <p class="guest-link">
+      <a routerLink="/recipes">Continue as guest</a> — no account required to browse.
+    </p>
+  </div>
+</div>

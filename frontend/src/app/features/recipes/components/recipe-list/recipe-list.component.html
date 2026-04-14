@@ -1,0 +1,59 @@
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Page header -->
+    <div class="page-header fade-in-up">
+      <h1>Explore Recipes</h1>
+      <p>Discover delicious recipes from our collection of chef-curated meals.</p>
+    </div>
+
+    <!-- Filter panel (dumb component) -->
+    <app-recipe-filter
+      [categories]="categories"
+      (filtersChanged)="onFiltersChanged($event)"
+    ></app-recipe-filter>
+
+    <!-- Results count -->
+    <p *ngIf="!isLoading && !error" class="results-count">
+      <strong>{{ totalResults }}</strong> recipe{{ totalResults !== 1 ? 's' : '' }} found
+    </p>
+
+    <!-- Loading skeletons -->
+    <div *ngIf="isLoading" class="recipes-grid">
+      <div *ngFor="let _ of [1,2,3,4,5,6,7,8,9]" class="skeleton-card">
+        <div class="skeleton" style="height:200px;border-radius:12px 12px 0 0"></div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div class="skeleton" style="height:12px;width:35%"></div>
+          <div class="skeleton" style="height:18px;width:75%"></div>
+          <div class="skeleton" style="height:12px;width:100%"></div>
+          <div class="skeleton" style="height:12px;width:55%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <app-error-message
+      *ngIf="error && !isLoading"
+      [message]="error"
+      (retry)="loadRecipes()"
+    ></app-error-message>
+
+    <!-- Empty state -->
+    <div *ngIf="!isLoading && !error && recipes.length === 0" class="empty-state fade-in-up">
+      <div class="empty-emoji">🔍</div>
+      <h3>No recipes found</h3>
+      <p>Try adjusting your search or filters.</p>
+    </div>
+
+    <!-- Recipe grid -->
+    <div *ngIf="!isLoading && !error && recipes.length > 0" class="recipes-grid">
+      <app-recipe-card
+        *ngFor="let recipe of recipes; trackBy: trackByRecipe"
+        [recipe]="recipe"
+        (viewRecipe)="navigateToRecipe($event)"
+        class="fade-in-up"
+      ></app-recipe-card>
+    </div>
+
+  </div>
+</div>

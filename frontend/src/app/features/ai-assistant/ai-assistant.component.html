@@ -1,0 +1,54 @@
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Page header -->
+    <div class="page-header fade-in-up">
+      <div class="page-header-icon">🤖</div>
+      <h1>AI Recipe Assistant</h1>
+      <p>Enter your ingredients to get smart recipe suggestions, or chat with our AI cooking assistant.</p>
+    </div>
+
+    <!-- Tab selector -->
+    <div class="tab-selector">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'suggest'"
+        (click)="activeTab = 'suggest'"
+      >
+        <mat-icon>auto_awesome</mat-icon>
+        Ingredient Suggestions
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'chat'"
+        (click)="activeTab = 'chat'"
+      >
+        <mat-icon>chat</mat-icon>
+        AI Chatbot
+      </button>
+    </div>
+
+    <!-- ═══ SUGGESTION TAB ════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 'suggest'" class="tab-content fade-in-up">
+      <app-ingredient-input
+        (ingredientsSubmitted)="onIngredientsSubmitted($event)"
+      ></app-ingredient-input>
+
+      <div class="suggestions-wrap">
+        <app-ai-suggestions
+          [suggestions]="suggestions"
+          [message]="aiMessage"
+          [isLoading]="isSuggestLoading"
+          [ingredientsProvided]="ingredientsProvided"
+          (tryAgain)="onTryAgain()"
+        ></app-ai-suggestions>
+      </div>
+    </div>
+
+    <!-- ═══ CHATBOT TAB ═══════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 'chat'" class="tab-content fade-in-up">
+      <app-chatbot></app-chatbot>
+    </div>
+
+  </div>
+</div>

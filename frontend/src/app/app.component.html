@@ -1,0 +1,14 @@
+<div class="app-shell">
+  <!-- Global loading overlay -->
+  <div *ngIf="isLoading$ | async" class="global-loader">
+    <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+  </div>
+
+  <app-header></app-header>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-footer></app-footer>
+</div>

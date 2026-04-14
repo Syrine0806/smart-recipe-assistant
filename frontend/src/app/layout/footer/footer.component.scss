@@ -1,0 +1,45 @@
+.app-footer {
+  background: #212121;
+  color: rgba(255,255,255,.75);
+  padding: 32px 0;
+  margin-top: auto;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  .brand-icon { font-size: 24px; }
+}
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  a {
+    color: rgba(255,255,255,.65);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 200ms;
+    &:hover { color: #ff9800; text-decoration: none; }
+  }
+}
+
+.footer-copy {
+  font-size: 12px;
+  margin: 0;
+  color: rgba(255,255,255,.45);
+}

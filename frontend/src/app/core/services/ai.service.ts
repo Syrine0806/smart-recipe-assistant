@@ -1,0 +1,25 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AISuggestionResponse } from '../models/recipe.model';
+import { ChatResponse } from '../models/chat-message.model';
+
+@Injectable({ providedIn: 'root' })
+export class AiService {
+  private readonly apiUrl = `${environment.apiUrl}/ai`;
+
+  constructor(private http: HttpClient) {}
+
+  suggestRecipes(ingredients: string[]): Observable<AISuggestionResponse> {
+    return this.http.post<AISuggestionResponse>(`${this.apiUrl}/suggest`, { ingredients }).pipe(
+      catchError(err => throwError(() => err))
+    );
+  }
+
+  chat(message: string): Observable<ChatResponse> {
+    return this.http.post<ChatResponse>(`${this.apiUrl}/chat`, { message }).pipe(
+      catchError(err => throwError(() => err))
+    );
+  }
+}

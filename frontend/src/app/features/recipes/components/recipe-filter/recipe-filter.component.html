@@ -1,0 +1,50 @@
+<div class="filter-panel" [formGroup]="filterForm">
+
+  <!-- Search bar (always visible) -->
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search recipes…</mat-label>
+    <input matInput formControlName="search" placeholder="Try 'pasta', 'chicken', or 'easy'">
+    <mat-icon matPrefix>search</mat-icon>
+    <button *ngIf="filterForm.get('search')?.value" mat-icon-button matSuffix (click)="filterForm.get('search')?.setValue('')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
+
+  <!-- Collapsible filters -->
+  <div class="filter-row">
+    <!-- Category -->
+    <mat-form-field appearance="outline" class="filter-select">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        <mat-option value="all">All Categories</mat-option>
+        <mat-option *ngFor="let c of categories" [value]="c">{{ c | titlecase }}</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>category</mat-icon>
+    </mat-form-field>
+
+    <!-- Difficulty -->
+    <mat-form-field appearance="outline" class="filter-select">
+      <mat-label>Difficulty</mat-label>
+      <mat-select formControlName="difficulty">
+        <mat-option *ngFor="let d of difficulties" [value]="d">
+          {{ d === 'all' ? 'All Levels' : (d | difficultyLabel) }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>trending_up</mat-icon>
+    </mat-form-field>
+
+    <!-- Cook time -->
+    <mat-form-field appearance="outline" class="filter-select">
+      <mat-label>Max Cook Time</mat-label>
+      <mat-select formControlName="maxCookTime">
+        <mat-option *ngFor="let t of cookTimeOptions" [value]="t.value">{{ t.label }}</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>schedule</mat-icon>
+    </mat-form-field>
+
+    <!-- Reset -->
+    <button mat-stroked-button (click)="reset()" class="reset-btn">
+      <mat-icon>refresh</mat-icon> Reset
+    </button>
+  </div>
+</div>
