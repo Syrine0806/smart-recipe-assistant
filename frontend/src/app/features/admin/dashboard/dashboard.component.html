@@ -1,0 +1,110 @@
+<div class="admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header__title">
+      <mat-icon>dashboard</mat-icon>
+      <h1>Dashboard</h1>
+    </div>
+    <p class="page-header__sub">Overview of your Smart Recipe platform</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-row">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-banner">
+    <mat-icon>error_outline</mat-icon> {{ error }}
+  </div>
+
+  <ng-container *ngIf="stats && !loading">
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+      <mat-card class="stat-card" *ngFor="let c of statCards"
+                [style.border-top-color]="c.color">
+        <mat-card-content>
+          <div class="stat-card__icon" [style.background]="c.color + '22'">
+            <mat-icon [style.color]="c.color">{{ c.icon }}</mat-icon>
+          </div>
+          <div class="stat-card__info">
+            <span class="stat-card__value">{{ stats![c.key] }}</span>
+            <span class="stat-card__label">{{ c.label }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+
+      <!-- By Difficulty -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>trending_up</mat-icon> Recipes by Difficulty
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="bar-chart">
+            <div *ngFor="let entry of objectEntries(stats!.byDifficulty)" class="bar-row">
+              <span class="bar-label">{{ entry[0] | titlecase }}</span>
+              <div class="bar-track">
+                <div class="bar-fill"
+                     [style.width.%]="(entry[1] / stats!.totalRecipes) * 100"
+                     [style.background]="difficultyColors[entry[0]]">
+                </div>
+              </div>
+              <span class="bar-value">{{ entry[1] }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- By Category -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>category</mat-icon> Recipes by Category
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="bar-chart">
+            <div *ngFor="let entry of objectEntries(stats!.byCategory)" class="bar-row">
+              <span class="bar-label">{{ entry[0] | titlecase }}</span>
+              <div class="bar-track">
+                <div class="bar-fill"
+                     [style.width.%]="(entry[1] / stats!.totalRecipes) * 100"
+                     style="background: #f57c00">
+                </div>
+              </div>
+              <span class="bar-value">{{ entry[1] }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- Quick links -->
+    <mat-card class="quick-links">
+      <mat-card-header>
+        <mat-card-title><mat-icon>bolt</mat-icon> Quick Actions</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="quick-links__row">
+        <a mat-raised-button color="primary" routerLink="/admin/users">
+          <mat-icon>people</mat-icon> Manage Users
+        </a>
+        <a mat-stroked-button routerLink="/recipes">
+          <mat-icon>restaurant_menu</mat-icon> Browse Recipes
+        </a>
+        <a mat-stroked-button routerLink="/ai-assistant">
+          <mat-icon>auto_awesome</mat-icon> AI Assistant
+        </a>
+      </mat-card-content>
+    </mat-card>
+
+  </ng-container>
+</div>
