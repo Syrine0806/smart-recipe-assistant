@@ -12,10 +12,10 @@ const USER_KEY  = 'sra_user';
 export class AuthService {
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
-  private currentUserSubject = new BehaviorSubject<User | null>(this.loadUser());
+  private readonly currentUserSubject = new BehaviorSubject<User | null>(this.loadUser());
   readonly currentUser$: Observable<User | null> = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private readonly http: HttpClient, private readonly router: Router) {}
 
   get currentUser(): User | null {
     return this.currentUserSubject.value;
@@ -23,6 +23,10 @@ export class AuthService {
 
   isAuthenticated(): boolean {
     return !!this.getToken();
+  }
+
+  isAdmin(): boolean {
+    return this.currentUserSubject.value?.role === 'admin';
   }
 
   getToken(): string | null {

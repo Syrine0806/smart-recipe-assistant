@@ -17,6 +17,15 @@ import { MatBadgeModule }            from '@angular/material/badge';
 import { MatDividerModule }          from '@angular/material/divider';
 import { MatSliderModule }           from '@angular/material/slider';
 import { MatAutocompleteModule }     from '@angular/material/autocomplete';
+import { MatTableModule }            from '@angular/material/table';
+import { MatDialogModule }           from '@angular/material/dialog';
+import { MatMenuModule }             from '@angular/material/menu';
+import { MatToolbarModule }          from '@angular/material/toolbar';
+import { MatProgressBarModule }      from '@angular/material/progress-bar';
+import { MatSnackBarModule }         from '@angular/material/snack-bar';
+import { MatTabsModule }             from '@angular/material/tabs';
+import { MatSortModule }             from '@angular/material/sort';
+import { MatPaginatorModule }        from '@angular/material/paginator';
 
 // Components
 import { RecipeCardComponent }     from './components/recipe-card/recipe-card.component';
@@ -37,6 +46,9 @@ const MATERIAL_MODULES = [
   MatFormFieldModule, MatChipsModule, MatProgressSpinnerModule,
   MatSelectModule, MatTooltipModule, MatBadgeModule, MatDividerModule,
   MatSliderModule, MatAutocompleteModule,
+  MatTableModule, MatDialogModule, MatMenuModule, MatToolbarModule,
+  MatProgressBarModule, MatSnackBarModule, MatTabsModule,
+  MatSortModule, MatPaginatorModule,
 ];
 
 const COMPONENTS  = [RecipeCardComponent, LoadingSpinnerComponent, ErrorMessageComponent];
