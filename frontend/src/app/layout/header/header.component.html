@@ -12,6 +12,10 @@
       <a mat-button routerLink="/home"         routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:true}">Home</a>
       <a mat-button routerLink="/recipes"      routerLinkActive="active-link">Recipes</a>
       <a mat-button routerLink="/ai-assistant" routerLinkActive="active-link">AI Assistant</a>
+      <a mat-button routerLink="/admin"        routerLinkActive="active-link"
+         *ngIf="isAdmin" class="admin-link">
+        <mat-icon>admin_panel_settings</mat-icon> Admin
+      </a>
     </nav>
 
     <span class="spacer"></span>
@@ -42,6 +46,9 @@
           <small>{{ currentUser.email }}</small>
         </div>
         <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/admin" *ngIf="isAdmin">
+          <mat-icon>admin_panel_settings</mat-icon> Admin Panel
+        </button>
         <button mat-menu-item routerLink="/favorites">
           <mat-icon>favorite</mat-icon> My Favorites
         </button>
@@ -71,6 +78,9 @@
       <button mat-menu-item routerLink="/recipes">Recipes</button>
       <button mat-menu-item routerLink="/ai-assistant">AI Assistant</button>
       <button mat-menu-item routerLink="/favorites">Favorites</button>
+      <button mat-menu-item routerLink="/admin" *ngIf="isAdmin">
+        <mat-icon>admin_panel_settings</mat-icon> Admin Panel
+      </button>
       <mat-divider></mat-divider>
       <button mat-menu-item *ngIf="!currentUser" routerLink="/auth/login">Sign In</button>
       <button mat-menu-item *ngIf="currentUser" (click)="logout()">Sign Out</button>
