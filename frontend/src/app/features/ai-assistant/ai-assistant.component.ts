@@ -11,11 +11,11 @@ import { Recipe, AISuggestionResponse } from '../../core/models/recipe.model';
 export class AIAssistantComponent implements OnDestroy {
   activeTab: 'suggest' | 'chat' = 'suggest';
 
-  // AI Suggestions state
   suggestions: Recipe[] = [];
   aiMessage = '';
   ingredientsProvided: string[] = [];
   isSuggestLoading = false;
+  suggestSource: 'openai' | 'fallback' | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -25,6 +25,7 @@ export class AIAssistantComponent implements OnDestroy {
     this.isSuggestLoading = true;
     this.suggestions = [];
     this.aiMessage = '';
+    this.suggestSource = null;
     this.ingredientsProvided = ingredients;
 
     this.aiService.suggestRecipes(ingredients)
@@ -33,10 +34,12 @@ export class AIAssistantComponent implements OnDestroy {
         next: (response: AISuggestionResponse) => {
           this.suggestions = response.suggestions;
           this.aiMessage = response.message;
+          this.suggestSource = response.source;
           this.isSuggestLoading = false;
         },
         error: () => {
           this.aiMessage = 'Could not reach the AI service. Please ensure the backend is running.';
+          this.suggestSource = null;
           this.isSuggestLoading = false;
         }
       });
@@ -46,6 +49,7 @@ export class AIAssistantComponent implements OnDestroy {
     this.suggestions = [];
     this.aiMessage = '';
     this.ingredientsProvided = [];
+    this.suggestSource = null;
   }
 
   ngOnDestroy(): void {

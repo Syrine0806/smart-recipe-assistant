@@ -33,6 +33,12 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
+    path: 'meal-plans',
+    loadChildren: () =>
+      import('./features/meal-plans/meal-plans.module').then(m => m.MealPlansModule),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'auth',
     loadChildren: () =>
       import('./features/auth/auth.module').then(m => m.AuthModule)

@@ -22,7 +22,7 @@
   <!-- Table -->
   <mat-card *ngIf="!loading" class="table-card">
     <mat-card-content>
-      <table mat-table [dataSource]="users" class="users-table">
+      <table mat-table [dataSource]="users" class="data-table">
 
         <!-- ID -->
         <ng-container matColumnDef="id">
@@ -64,6 +64,13 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let u">
+            <button
+              mat-icon-button
+              [matTooltip]="u.role === 'admin' ? 'Demote to user' : 'Promote to admin'"
+              [disabled]="togglingId === u.id"
+              (click)="toggleRole(u)">
+              <mat-icon>{{ togglingId === u.id ? 'hourglass_empty' : 'swap_horiz' }}</mat-icon>
+            </button>
             <button
               mat-icon-button
               color="warn"

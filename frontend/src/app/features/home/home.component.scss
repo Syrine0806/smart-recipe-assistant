@@ -1,6 +1,6 @@
 // ── Hero ─────────────────────────────────────────────────────────────────────
 .hero {
-  background: linear-gradient(135deg, #e65100 0%, #f57c00 55%, #ff9800 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--primary-light) 100%);
   padding: 80px 0 64px;
   overflow: hidden;
 }
@@ -17,7 +17,7 @@
   }
 }
 
-.hero-text { color: #fff; }
+.hero-text { color: var(--text-on-primary); }
 
 .hero-title {
   font-size: clamp(2rem, 4vw, 3.2rem);
@@ -47,7 +47,7 @@
 }
 
 .btn-hero-primary {
-  background: #fff !important;
+  background: var(--bg-card) !important;
   color: var(--primary) !important;
   font-weight: 700 !important;
   border-radius: 24px !important;
@@ -56,8 +56,8 @@
 }
 
 .btn-hero-secondary {
-  color: #fff !important;
-  border-color: rgba(255,255,255,.6) !important;
+  color: var(--text-on-primary) !important;
+  border-color: var(--text-on-dark) !important;
   border-radius: 24px !important;
   height: 46px !important;
 }
@@ -102,18 +102,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #e8f5e9;
+  background: var(--bg-success);
   border-radius: 10px;
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 700;
-  color: #2e7d32;
+  color: var(--success);
   mat-icon { font-size: 18px; width: 18px; height: 18px; }
 }
 
 // ── Stats strip ───────────────────────────────────────────────────────────────
 .stats-strip {
-  background: #fff;
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border);
   padding: 24px 0;
 }
@@ -208,7 +208,7 @@
 }
 
 .skeleton-card {
-  background: #fff;
+  background: var(--bg-card);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
@@ -220,7 +220,7 @@
 }
 
 .ai-promo-inner {
-  background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
   border-radius: var(--radius-lg);
   padding: 48px 40px;
   display: flex;
@@ -232,7 +232,7 @@
 }
 
 .ai-promo-text {
-  color: #fff;
+  color: var(--text-on-primary);
   max-width: 560px;
 
   h2 { font-size: 1.8rem; font-weight: 800; margin: 0 0 12px; }

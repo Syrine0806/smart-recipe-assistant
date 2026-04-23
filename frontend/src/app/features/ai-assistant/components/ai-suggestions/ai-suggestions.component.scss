@@ -46,6 +46,16 @@
   &.match-partial   { background: #e3f2fd; color: #1565c0; mat-icon { color: #1976d2; } }
 }
 
+.source-badge {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: auto; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  padding: 3px 10px; border-radius: 12px;
+  background: rgba(0,0,0,.08); white-space: nowrap;
+  mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  &.source-gpt { background: rgba(124,77,255,.12); color: #651fff; mat-icon { color: #651fff; } }
+}
+
 // ── Provided ingredients ──────────────────────────────────────────────────────
 .provided-ingredients {
   display: flex;
@@ -132,6 +142,16 @@
   text-transform: uppercase;
   letter-spacing: 0.4px;
   align-self: flex-start;
+}
+
+// ── AI Reason ─────────────────────────────────────────────────────────────
+.ai-reason {
+  display: flex; align-items: flex-start; gap: 6px;
+  background: #f3e5f5; border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: #6a1b9a; line-height: 1.5;
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; color: #9c27b0; flex-shrink: 0; margin-top: 1px; }
+  span { flex: 1; }
 }
 
 // ── Ingredient lists ──────────────────────────────────────────────────────────

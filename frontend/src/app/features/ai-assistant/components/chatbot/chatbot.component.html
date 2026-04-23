@@ -5,17 +5,22 @@
     <div class="bot-avatar">🤖</div>
     <div class="bot-info">
       <h3>Recipe AI</h3>
-      <span class="status"><span class="status-dot"></span> Online</span>
+      <span class="status">
+        <span class="status-dot"></span>
+        <ng-container *ngIf="aiSource === 'openai'">GPT Powered</ng-container>
+        <ng-container *ngIf="aiSource === 'fallback'">Basic Mode</ng-container>
+        <ng-container *ngIf="!aiSource">Online</ng-container>
+      </span>
     </div>
-    <button mat-icon-button (click)="clearChat()" matTooltip="Clear chat">
-      <mat-icon>refresh</mat-icon>
+    <button mat-icon-button (click)="clearChat()" matTooltip="Clear chat" aria-label="Clear chat">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
     </button>
   </div>
 
   <!-- Messages -->
-  <div class="chat-messages">
+  <div class="chat-messages" aria-live="polite" aria-relevant="additions">
     <div
-      *ngFor="let msg of messages"
+      *ngFor="let msg of messages; trackBy: trackByMessage"
       class="message-wrap"
       [class.user-wrap]="msg.sender === 'user'"
     >

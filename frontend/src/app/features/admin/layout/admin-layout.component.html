@@ -1,0 +1,40 @@
+<div class="admin-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__header">
+      <mat-icon class="sidebar__logo">admin_panel_settings</mat-icon>
+      <span class="sidebar__title">Admin Panel</span>
+      <button mat-icon-button class="sidebar__toggle" (click)="toggleSidebar()"
+              [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+              [attr.aria-expanded]="!sidebarCollapsed">
+        <mat-icon aria-hidden="true">{{ sidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Admin navigation">
+      <a *ngFor="let item of navItems; trackBy: trackByRoute"
+         class="nav-item"
+         [routerLink]="item.route"
+         routerLinkActive="nav-item--active"
+         [matTooltip]="sidebarCollapsed ? item.label : ''"
+         matTooltipPosition="right">
+        <mat-icon class="nav-item__icon">{{ item.icon }}</mat-icon>
+        <span class="nav-item__label">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <a class="nav-item" routerLink="/home">
+        <mat-icon class="nav-item__icon">arrow_back</mat-icon>
+        <span class="nav-item__label">Back to Site</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

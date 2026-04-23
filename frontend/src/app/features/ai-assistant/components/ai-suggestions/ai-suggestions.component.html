@@ -15,18 +15,22 @@
   <div class="ai-message" [ngClass]="matchClass">
     <mat-icon>auto_awesome</mat-icon>
     <p>{{ message }}</p>
+    <span *ngIf="source" class="source-badge" [class.source-gpt]="source === 'openai'">
+      <mat-icon>{{ source === 'openai' ? 'psychology' : 'code' }}</mat-icon>
+      {{ source === 'openai' ? 'GPT Enhanced' : 'Basic Matching' }}
+    </span>
   </div>
 
   <!-- Ingredients provided pills -->
   <div class="provided-ingredients">
     <span class="provided-label">Your ingredients:</span>
-    <mat-chip *ngFor="let ing of ingredientsProvided" class="provided-chip">{{ ing }}</mat-chip>
+    <mat-chip *ngFor="let ing of ingredientsProvided; trackBy: trackByIndex" class="provided-chip">{{ ing }}</mat-chip>
   </div>
 
   <!-- Suggestion cards -->
   <div class="suggestions-grid">
     <div
-      *ngFor="let recipe of suggestions; let i = index"
+      *ngFor="let recipe of suggestions; let i = index; trackBy: trackByRecipe"
       class="suggestion-card fade-in-up"
       [style.animation-delay]="(i * 80) + 'ms'"
     >
@@ -49,14 +53,20 @@
         <h3>{{ recipe.title }}</h3>
         <p>{{ recipe.description | truncate:90 }}</p>
 
+        <!-- AI Reason (GPT-enhanced) -->
+        <div *ngIf="recipe.aiReason" class="ai-reason">
+          <mat-icon>lightbulb</mat-icon>
+          <span>{{ recipe.aiReason }}</span>
+        </div>
+
         <!-- Matched/Missing ingredients -->
         <div *ngIf="recipe.matchedIngredients?.length" class="ing-list matched">
           <strong><mat-icon>check_circle</mat-icon> Have:</strong>
-          <span *ngFor="let i of recipe.matchedIngredients">{{ i }}</span>
+          <span *ngFor="let i of recipe.matchedIngredients; trackBy: trackByIndex">{{ i }}</span>
         </div>
         <div *ngIf="recipe.missingIngredients?.length" class="ing-list missing">
           <strong><mat-icon>add_shopping_cart</mat-icon> Need:</strong>
-          <span *ngFor="let i of recipe.missingIngredients">{{ i }}</span>
+          <span *ngFor="let i of recipe.missingIngredients; trackBy: trackByIndex">{{ i }}</span>
         </div>
 
         <div class="card-footer">

@@ -18,11 +18,16 @@ export class RecipeCardComponent implements OnInit {
   @Output() viewRecipe = new EventEmitter<string>();
 
   isFavorite = false;
+  starsArray: number[] = [];
+  emptyStarsArray: number[] = [];
 
   constructor(private favoritesService: FavoritesService) {}
 
   ngOnInit(): void {
     this.isFavorite = this.favoritesService.isFavorite(this.recipe.id);
+    const filled = Math.round(this.recipe.rating);
+    this.starsArray = Array.from({ length: filled });
+    this.emptyStarsArray = Array.from({ length: 5 - filled });
   }
 
   onToggleFavorite(event: Event): void {
@@ -35,11 +40,5 @@ export class RecipeCardComponent implements OnInit {
     this.viewRecipe.emit(this.recipe.id);
   }
 
-  get stars(): number[] {
-    return Array.from({ length: Math.round(this.recipe.rating) }, (_, i) => i);
-  }
-
-  get emptyStars(): number[] {
-    return Array.from({ length: 5 - Math.round(this.recipe.rating) }, (_, i) => i);
-  }
+  trackByIndex(index: number): number { return index; }
 }

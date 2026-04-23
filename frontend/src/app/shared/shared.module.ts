@@ -26,6 +26,8 @@ import { MatSnackBarModule }         from '@angular/material/snack-bar';
 import { MatTabsModule }             from '@angular/material/tabs';
 import { MatSortModule }             from '@angular/material/sort';
 import { MatPaginatorModule }        from '@angular/material/paginator';
+import { MatDatepickerModule }       from '@angular/material/datepicker';
+import { MatNativeDateModule }       from '@angular/material/core';
 
 // Components
 import { RecipeCardComponent }     from './components/recipe-card/recipe-card.component';
@@ -49,6 +51,7 @@ const MATERIAL_MODULES = [
   MatTableModule, MatDialogModule, MatMenuModule, MatToolbarModule,
   MatProgressBarModule, MatSnackBarModule, MatTabsModule,
   MatSortModule, MatPaginatorModule,
+  MatDatepickerModule, MatNativeDateModule,
 ];
 
 const COMPONENTS  = [RecipeCardComponent, LoadingSpinnerComponent, ErrorMessageComponent];

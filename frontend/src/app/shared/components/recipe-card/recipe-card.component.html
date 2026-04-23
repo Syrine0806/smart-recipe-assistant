@@ -50,8 +50,8 @@
 
     <!-- Star rating -->
     <div class="star-rating" [attr.aria-label]="recipe.rating + ' out of 5 stars'">
-      <mat-icon *ngFor="let s of stars">star</mat-icon>
-      <mat-icon *ngFor="let s of emptyStars">star_border</mat-icon>
+      <mat-icon *ngFor="let s of starsArray; trackBy: trackByIndex" aria-hidden="true">star</mat-icon>
+      <mat-icon *ngFor="let s of emptyStarsArray; trackBy: trackByIndex" aria-hidden="true">star_border</mat-icon>
       <span class="rating-num">{{ recipe.rating }}</span>
     </div>
 

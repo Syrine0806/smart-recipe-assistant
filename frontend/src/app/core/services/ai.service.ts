@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AISuggestionResponse } from '../models/recipe.model';
-import { ChatResponse } from '../models/chat-message.model';
+import { ChatResponse, ChatHistoryEntry } from '../models/chat-message.model';
 
 @Injectable({ providedIn: 'root' })
 export class AiService {
@@ -17,8 +17,8 @@ export class AiService {
     );
   }
 
-  chat(message: string): Observable<ChatResponse> {
-    return this.http.post<ChatResponse>(`${this.apiUrl}/chat`, { message }).pipe(
+  chat(message: string, history?: ChatHistoryEntry[]): Observable<ChatResponse> {
+    return this.http.post<ChatResponse>(`${this.apiUrl}/chat`, { message, history }).pipe(
       catchError(err => throwError(() => err))
     );
   }

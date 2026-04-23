@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap, catchError, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject, tap, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User, AuthResponse, LoginCredentials, RegisterCredentials } from '../models/user.model';
 
@@ -15,7 +15,12 @@ export class AuthService {
   private readonly currentUserSubject = new BehaviorSubject<User | null>(this.loadUser());
   readonly currentUser$: Observable<User | null> = this.currentUserSubject.asObservable();
 
-  constructor(private readonly http: HttpClient, private readonly router: Router) {}
+  private readonly authReady$ = new ReplaySubject<boolean>(1);
+  readonly ready$: Observable<boolean> = this.authReady$.asObservable();
+
+  constructor(private readonly http: HttpClient, private readonly router: Router) {
+    this.verifyToken();
+  }
 
   get currentUser(): User | null {
     return this.currentUserSubject.value;
@@ -52,6 +57,29 @@ export class AuthService {
     localStorage.removeItem(USER_KEY);
     this.currentUserSubject.next(null);
     this.router.navigate(['/auth/login']);
+  }
+
+  private verifyToken(): void {
+    if (!this.getToken()) {
+      this.authReady$.next(true);
+      return;
+    }
+
+    this.http.get<{ user: User }>(`${this.apiUrl}/verify`).subscribe({
+      next: res => {
+        localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+        this.currentUserSubject.next(res.user);
+        this.authReady$.next(true);
+      },
+      error: (err) => {
+        if (err.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          this.currentUserSubject.next(null);
+        }
+        this.authReady$.next(true);
+      },
+    });
   }
 
   private storeSession(response: AuthResponse): void {

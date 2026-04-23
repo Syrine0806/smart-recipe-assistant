@@ -1,0 +1,219 @@
+.admin-page {
+  padding: 28px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ── Page header ── */
+.page-header {
+  margin-bottom: 24px;
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    h1 { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); }
+    mat-icon { font-size: 2rem; width: 2rem; height: 2rem; color: var(--primary); }
+  }
+  &__sub { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.95rem; }
+}
+
+/* ── Loading / error ── */
+.loading-row { display: flex; justify-content: center; padding: 60px 0; }
+.error-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-error); color: var(--warn); padding: 12px 16px;
+  border-radius: 8px; margin-bottom: 20px;
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;
+}
+.search-field { flex: 1; min-width: 200px; }
+
+/* ── Table card ── */
+.table-card {
+  border-radius: 10px !important;
+  overflow: hidden;
+  mat-card-content { padding: 0 !important; }
+}
+
+.data-table {
+  width: 100%;
+  .mat-mdc-header-cell {
+    background: var(--bg-table-header);
+    color: var(--text-on-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+}
+
+.table-row {
+  transition: background 0.15s;
+  &:hover { background: var(--bg-hover); }
+}
+
+.table-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 20px;
+  color: var(--text-secondary);
+  mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.4; }
+  p { margin: 0; font-size: 0.95rem; }
+}
+
+/* ── Rating cell ── */
+.rating-cell {
+  display: inline-flex; align-items: center; gap: 2px;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--star-color); }
+}
+
+/* ── Comment cell ── */
+.comment-cell {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Edit card ── */
+.edit-card {
+  border-radius: 10px !important;
+  margin-bottom: 16px;
+  mat-card-title {
+    display: flex; align-items: center; gap: 6px;
+    mat-icon { color: var(--primary); }
+  }
+}
+
+.edit-meta {
+  display: flex; gap: 24px; margin-bottom: 16px; font-size: 0.9rem; color: var(--text-secondary);
+}
+
+.edit-field {
+  margin-bottom: 12px;
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+}
+
+.star-picker {
+  display: flex; gap: 4px;
+}
+
+.star-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 8px;
+  min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  mat-icon {
+    font-size: 28px; width: 28px; height: 28px;
+    color: var(--border);
+    transition: color 0.15s;
+  }
+  &[aria-pressed="true"] mat-icon,
+  &.star--filled mat-icon { color: var(--star-color); }
+  &:hover mat-icon { color: var(--primary-light); }
+}
+
+.full-width { width: 100%; }
+
+.edit-actions {
+  display: flex; justify-content: flex-end; gap: 12px; padding-top: 8px;
+}
+
+/* ── Badges ── */
+.cat-badge {
+  background: var(--bg-info); color: var(--info);
+  padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+}
+
+.diff-badge {
+  padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+  &[data-diff="easy"]   { background: var(--chip-easy-bg); color: var(--chip-easy-text); }
+  &[data-diff="medium"] { background: var(--chip-medium-bg); color: var(--chip-medium-text); }
+  &[data-diff="hard"]   { background: var(--chip-hard-bg); color: var(--chip-hard-text); }
+}
+
+/* ── User cell with avatar ── */
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem;
+  flex-shrink: 0;
+
+  &--admin {
+    background: #8e24aa;
+    color: var(--text-on-primary);
+  }
+}
+
+/* ── Role badge ── */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg-info);
+  color: var(--info);
+  mat-icon { font-size: 14px; width: 14px; height: 14px; }
+
+  &--admin {
+    background: #f3e5f5;
+    color: #6a1b9a;
+  }
+}
+
+/* ── Thumb image ── */
+.thumb {
+  width: 48px; height: 48px; object-fit: cover; border-radius: 6px;
+}
+
+/* ── Detail card ── */
+.detail-card {
+  border-radius: 10px !important;
+  margin-bottom: 16px;
+  mat-card-title {
+    display: flex; align-items: center; gap: 6px;
+    mat-icon { color: var(--primary); }
+  }
+}
+
+.detail-header {
+  display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap;
+  font-size: 0.9rem; color: var(--text-secondary);
+  span { display: flex; align-items: center; gap: 4px; }
+}
+
+/* ── Form ── */
+.form-card {
+  border-radius: 10px !important;
+  mat-card-title {
+    display: flex; align-items: center; gap: 6px;
+    mat-icon { color: var(--primary); }
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 12px; padding-top: 8px;
+}

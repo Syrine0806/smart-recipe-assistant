@@ -68,3 +68,34 @@
   gap: 24px;
   padding-bottom: 64px;
 }
+
+// ── Recommendations ──────────────────────────────────────────────────────────
+.recs-section {
+  margin-top: 16px; padding-top: 32px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.recs-header {
+  display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px;
+
+  mat-icon { color: var(--primary); font-size: 2rem; width: 2rem; height: 2rem; margin-top: 2px; }
+  h2 { margin: 0; font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
+  p { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+}
+
+.rec-card-wrap { position: relative; }
+
+.rec-reason {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: -8px; padding: 8px 12px;
+  background: #fff8e1; border-radius: 0 0 8px 8px;
+  font-size: 0.8rem; color: #f57c00; font-weight: 600;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.recs-loading {
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  padding: 32px 0;
+  span { color: var(--text-secondary); font-size: 0.9rem; }
+}

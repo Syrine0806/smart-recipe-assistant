@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, map, take } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { NotificationService } from '../services/notification.service';
 
@@ -12,12 +12,16 @@ export class AuthGuard implements CanActivate {
     private notification: NotificationService
   ) {}
 
-  canActivate(): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    if (this.authService.isAuthenticated()) {
-      return true;
-    }
-
-    this.notification.info('Please log in to access this feature.');
-    return this.router.createUrlTree(['/auth/login']);
+  canActivate(): Observable<boolean | UrlTree> {
+    return this.authService.ready$.pipe(
+      take(1),
+      map(() => {
+        if (this.authService.isAuthenticated()) {
+          return true;
+        }
+        this.notification.info('Please log in to access this feature.');
+        return this.router.createUrlTree(['/auth/login']);
+      })
+    );
   }
 }

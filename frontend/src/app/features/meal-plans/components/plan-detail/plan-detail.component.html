@@ -1,0 +1,232 @@
+<div class="page-wrapper container">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-row">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-banner">
+    <mat-icon>error_outline</mat-icon> {{ error }}
+  </div>
+
+  <ng-container *ngIf="plan && !loading">
+
+    <!-- Header -->
+    <div class="pd-header">
+      <button mat-icon-button routerLink="/meal-plans" class="pd-header__back" matTooltip="Back to plans" aria-label="Back to plans">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      </button>
+      <div class="pd-header__info">
+        <h1 class="pd-header__title">{{ plan.name }}</h1>
+        <p class="pd-header__dates">
+          {{ plan.startDate | date:'mediumDate' }} — {{ plan.endDate | date:'mediumDate' }}
+          <span class="pd-header__count">{{ totalItems }} meal{{ totalItems !== 1 ? 's' : '' }} planned</span>
+        </p>
+      </div>
+      <div class="pd-header__actions">
+        <button mat-icon-button matTooltip="Edit plan" (click)="openEditForm()" aria-label="Edit plan">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+        </button>
+        <button mat-raised-button color="primary" (click)="showAddForm = !showAddForm">
+          <mat-icon>{{ showAddForm ? 'close' : 'add' }}</mat-icon>
+          {{ showAddForm ? 'Cancel' : 'Add Recipe' }}
+        </button>
+        <button mat-stroked-button (click)="toggleShoppingList()" [disabled]="loadingShoppingList">
+          <mat-icon>{{ showShoppingList ? 'close' : 'shopping_cart' }}</mat-icon>
+          {{ showShoppingList ? 'Hide List' : 'Shopping List' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Plan Form -->
+    <mat-card *ngIf="showEditForm" class="add-card fade-in-up">
+      <mat-card-header>
+        <mat-card-title><mat-icon>edit</mat-icon> Edit Meal Plan</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="edit-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Plan Name</mat-label>
+            <input matInput [(ngModel)]="editName">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="editStartPicker" [(ngModel)]="editStart">
+            <mat-datepicker-toggle matSuffix [for]="editStartPicker"></mat-datepicker-toggle>
+            <mat-datepicker #editStartPicker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="editEndPicker" [(ngModel)]="editEnd">
+            <mat-datepicker-toggle matSuffix [for]="editEndPicker"></mat-datepicker-toggle>
+            <mat-datepicker #editEndPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="edit-actions">
+          <button mat-raised-button color="primary" (click)="saveEdit()" [disabled]="savingEdit || !editName">
+            <mat-icon>{{ savingEdit ? 'hourglass_empty' : 'check' }}</mat-icon>
+            {{ savingEdit ? 'Saving...' : 'Save Changes' }}
+          </button>
+          <button mat-button (click)="showEditForm = false">Cancel</button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Add Recipe Form -->
+    <mat-card *ngIf="showAddForm" class="add-card fade-in-up">
+      <mat-card-header>
+        <mat-card-title><mat-icon>add_circle</mat-icon> Add Recipe to Plan</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="add-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Day</mat-label>
+            <mat-select [(ngModel)]="addDay">
+              <mat-option *ngFor="let d of dayNames; let i = index; trackBy: trackByIndex" [value]="i">{{ d }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Meal</mat-label>
+            <mat-select [(ngModel)]="addMealType">
+              <mat-option *ngFor="let t of mealTypes; trackBy: trackByIndex" [value]="t">{{ t | titlecase }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Servings</mat-label>
+            <input matInput type="number" [(ngModel)]="addServings" min="1" max="20">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="recipe-search-field">
+            <mat-label>Search Recipe</mat-label>
+            <input matInput [(ngModel)]="recipeSearch" (ngModelChange)="onSearchInput($event)"
+                   placeholder="Type to search..." autocomplete="off">
+            <mat-icon matSuffix *ngIf="!selectedRecipe">search</mat-icon>
+            <button mat-icon-button matSuffix *ngIf="selectedRecipe" (click)="clearSelection()" aria-label="Clear selection">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <!-- Search Results Dropdown -->
+        <div class="search-results" *ngIf="searchResults.length > 0 && !selectedRecipe">
+          <div class="search-result-item" *ngFor="let r of searchResults; trackBy: trackByRecipeId" (click)="selectRecipe(r)">
+            <img [src]="r.image" [alt]="r.title" class="search-result-img" *ngIf="r.image">
+            <div class="search-result-info">
+              <strong>{{ r.title }}</strong>
+              <span>{{ r.category }} · {{ r.cookTime + r.prepTime }} min · {{ r.calories }} cal</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="searching" class="search-loading">
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Searching recipes...</span>
+        </div>
+
+        <!-- Selected Recipe Preview -->
+        <div *ngIf="selectedRecipe" class="selected-recipe">
+          <img [src]="selectedRecipe.image" [alt]="selectedRecipe.title" *ngIf="selectedRecipe.image">
+          <div class="selected-recipe__info">
+            <strong>{{ selectedRecipe.title }}</strong>
+            <span>{{ selectedRecipe.category }} · {{ selectedRecipe.difficulty | titlecase }} · {{ selectedRecipe.calories }} cal</span>
+          </div>
+          <mat-icon class="selected-recipe__check">check_circle</mat-icon>
+        </div>
+
+        <button mat-raised-button color="primary" (click)="addItem()"
+                [disabled]="!selectedRecipe || addingItem" class="add-btn">
+          <mat-icon>{{ addingItem ? 'hourglass_empty' : 'check' }}</mat-icon>
+          {{ addingItem ? 'Adding...' : 'Add to Plan' }}
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Shopping List -->
+    <mat-card *ngIf="showShoppingList && shoppingData" class="shopping-card fade-in-up">
+      <mat-card-header>
+        <mat-card-title><mat-icon>shopping_cart</mat-icon> Shopping List</mat-card-title>
+        <span class="shopping-meta">
+          {{ shoppingData.totalRecipes }} recipe{{ shoppingData.totalRecipes !== 1 ? 's' : '' }} ·
+          {{ shoppingData.totalItems }} item{{ shoppingData.totalItems !== 1 ? 's' : '' }}
+        </span>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="shoppingData.shoppingList.length === 0" class="shopping-empty">
+          <mat-icon>info</mat-icon>
+          <p>No recipes in this plan yet. Add recipes to generate a shopping list!</p>
+        </div>
+        <div *ngFor="let cat of shoppingData.shoppingList; trackBy: trackByIndex" class="shopping-category">
+          <h3 class="shopping-category__title">
+            <mat-icon>{{ getCategoryIcon(cat.category) }}</mat-icon>
+            {{ cat.category }}
+            <span class="shopping-category__count">{{ cat.items.length }}</span>
+          </h3>
+          <div class="shopping-items">
+            <div class="shopping-item" *ngFor="let item of cat.items; trackBy: trackByIndex">
+              <mat-icon class="shopping-item__check">radio_button_unchecked</mat-icon>
+              <span class="shopping-item__name">{{ item.name }}</span>
+              <span class="shopping-item__needed">{{ item.neededBy }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Weekly Grid -->
+    <div class="week-grid">
+      <div class="day-column" *ngFor="let day of days; trackBy: trackByDayOfWeek">
+        <div class="day-header">
+          <span class="day-name">{{ day.dayName }}</span>
+        </div>
+
+        <div *ngFor="let type of mealTypes; trackBy: trackByIndex" class="meal-slot">
+          <div class="meal-slot__header">
+            <mat-icon class="meal-slot__icon">{{ getMealTypeIcon(type) }}</mat-icon>
+            <span class="meal-slot__type">{{ type | titlecase }}</span>
+            <button mat-icon-button class="meal-slot__add"
+                    matTooltip="Add {{ type }}" (click)="openAddForm(day.dayOfWeek, type)"
+                    [attr.aria-label]="'Add ' + type + ' for ' + day.dayName">
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
+          </div>
+
+          <div *ngIf="day.meals[type].length === 0" class="meal-slot__empty">
+            No {{ type }}
+          </div>
+
+          <div *ngFor="let item of day.meals[type]; trackBy: trackByItemId" class="meal-item">
+            <img *ngIf="item.recipe?.image" [src]="item.recipe!.image" [alt]="item.recipe!.title" class="meal-item__img">
+            <div class="meal-item__info">
+              <a class="meal-item__title" [routerLink]="['/recipes', item.recipeId]">
+                {{ item.recipe?.title || 'Recipe #' + item.recipeId }}
+              </a>
+              <span class="meal-item__meta">
+                {{ item.servings }} serving{{ item.servings !== 1 ? 's' : '' }}
+                <span *ngIf="item.recipe?.calories"> · {{ item.recipe!.calories * item.servings / (item.recipe!.servings || 1) | number:'1.0-0' }} cal</span>
+              </span>
+            </div>
+            <button mat-icon-button class="meal-item__remove" matTooltip="Remove"
+                    (click)="removeItem(item)" [attr.aria-label]="'Remove ' + (item.recipe?.title || 'recipe')">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="totalItems === 0 && !showAddForm" class="empty-state">
+      <mat-icon>restaurant_menu</mat-icon>
+      <h2>No meals planned yet</h2>
+      <p>Start adding recipes to your weekly meal plan.</p>
+      <button mat-raised-button color="primary" (click)="showAddForm = true">
+        <mat-icon>add</mat-icon> Add Your First Recipe
+      </button>
+    </div>
+
+  </ng-container>
+
+</div>

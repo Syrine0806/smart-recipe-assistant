@@ -75,6 +75,8 @@ export class RecipeListComponent implements OnInit, OnDestroy {
     return recipe.id;
   }
 
+  trackByIndex(index: number): number { return index; }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

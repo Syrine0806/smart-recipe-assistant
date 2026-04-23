@@ -52,4 +52,6 @@ export class IngredientInputComponent {
       this.ingredientsSubmitted.emit([...this.ingredients]);
     }
   }
+
+  trackByIndex(index: number): number { return index; }
 }

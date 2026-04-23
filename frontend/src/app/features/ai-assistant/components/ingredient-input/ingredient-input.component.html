@@ -12,7 +12,7 @@
     <mat-label>Add ingredients (press Enter or comma to add)</mat-label>
     <mat-chip-grid #chipGrid aria-label="Ingredient selection">
       <mat-chip-row
-        *ngFor="let ing of ingredients"
+        *ngFor="let ing of ingredients; trackBy: trackByIndex"
         (removed)="remove(ing)"
         [removable]="true"
         class="ingredient-chip"
@@ -37,7 +37,7 @@
     <span class="suggestions-label">Quick add:</span>
     <div class="suggestions-chips">
       <button
-        *ngFor="let s of suggestions"
+        *ngFor="let s of suggestions; trackBy: trackByIndex"
         mat-stroked-button
         class="suggest-chip"
         [class.already-added]="ingredients.includes(s)"

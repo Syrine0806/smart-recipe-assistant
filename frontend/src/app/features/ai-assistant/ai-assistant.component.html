@@ -9,27 +9,33 @@
     </div>
 
     <!-- Tab selector -->
-    <div class="tab-selector">
+    <div class="tab-selector" role="tablist" aria-label="AI assistant mode">
       <button
         class="tab-btn"
         [class.active]="activeTab === 'suggest'"
         (click)="activeTab = 'suggest'"
+        role="tab"
+        [attr.aria-selected]="activeTab === 'suggest'"
+        [attr.aria-controls]="'panel-suggest'"
       >
-        <mat-icon>auto_awesome</mat-icon>
+        <mat-icon aria-hidden="true">auto_awesome</mat-icon>
         Ingredient Suggestions
       </button>
       <button
         class="tab-btn"
         [class.active]="activeTab === 'chat'"
         (click)="activeTab = 'chat'"
+        role="tab"
+        [attr.aria-selected]="activeTab === 'chat'"
+        [attr.aria-controls]="'panel-chat'"
       >
-        <mat-icon>chat</mat-icon>
+        <mat-icon aria-hidden="true">chat</mat-icon>
         AI Chatbot
       </button>
     </div>
 
     <!-- ═══ SUGGESTION TAB ════════════════════════════════════════════════ -->
-    <div *ngIf="activeTab === 'suggest'" class="tab-content fade-in-up">
+    <div *ngIf="activeTab === 'suggest'" id="panel-suggest" role="tabpanel" class="tab-content fade-in-up">
       <app-ingredient-input
         (ingredientsSubmitted)="onIngredientsSubmitted($event)"
       ></app-ingredient-input>
@@ -40,13 +46,14 @@
           [message]="aiMessage"
           [isLoading]="isSuggestLoading"
           [ingredientsProvided]="ingredientsProvided"
+          [source]="suggestSource"
           (tryAgain)="onTryAgain()"
         ></app-ai-suggestions>
       </div>
     </div>
 
     <!-- ═══ CHATBOT TAB ═══════════════════════════════════════════════════ -->
-    <div *ngIf="activeTab === 'chat'" class="tab-content fade-in-up">
+    <div *ngIf="activeTab === 'chat'" id="panel-chat" role="tabpanel" class="tab-content fade-in-up">
       <app-chatbot></app-chatbot>
     </div>
 

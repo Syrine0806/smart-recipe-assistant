@@ -1,0 +1,90 @@
+<div class="page-wrapper container">
+
+  <!-- Header -->
+  <div class="mp-header">
+    <div class="mp-header__title">
+      <mat-icon>calendar_month</mat-icon>
+      <h1>Meal Plans</h1>
+    </div>
+    <p class="mp-header__sub">Plan your weekly meals and generate shopping lists</p>
+    <button mat-raised-button color="primary" (click)="showForm = !showForm" class="mp-header__btn">
+      <mat-icon>{{ showForm ? 'close' : 'add' }}</mat-icon>
+      {{ showForm ? 'Cancel' : 'New Plan' }}
+    </button>
+  </div>
+
+  <!-- Create Form -->
+  <mat-card *ngIf="showForm" class="create-card fade-in-up">
+    <mat-card-header>
+      <mat-card-title><mat-icon>add_circle</mat-icon> New Meal Plan</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="create-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Plan Name</mat-label>
+          <input matInput [(ngModel)]="formName" placeholder="e.g. Week of April 28">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" [(ngModel)]="formStart">
+          <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" [(ngModel)]="formEnd">
+          <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <button mat-raised-button color="primary" (click)="createPlan()" [disabled]="saving">
+        <mat-icon>{{ saving ? 'hourglass_empty' : 'check' }}</mat-icon>
+        {{ saving ? 'Creating…' : 'Create Plan' }}
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-row">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-banner">
+    <mat-icon>error_outline</mat-icon> {{ error }}
+  </div>
+
+  <!-- Plans Grid -->
+  <div *ngIf="!loading && plans.length > 0" class="plans-grid">
+    <mat-card *ngFor="let plan of plans; trackBy: trackByPlan" class="plan-card" routerLink="/meal-plans/{{ plan.id }}">
+      <mat-card-content>
+        <div class="plan-card__icon">
+          <mat-icon>calendar_month</mat-icon>
+        </div>
+        <h3 class="plan-card__name">{{ plan.name }}</h3>
+        <div class="plan-card__dates">
+          {{ plan.startDate | date:'mediumDate' }} — {{ plan.endDate | date:'mediumDate' }}
+        </div>
+        <div class="plan-card__count" *ngIf="plan.itemCount !== undefined">
+          {{ plan.itemCount }} meal{{ plan.itemCount !== 1 ? 's' : '' }} planned
+        </div>
+        <div class="plan-card__actions" (click)="$event.stopPropagation()">
+          <button mat-icon-button color="warn" matTooltip="Delete" (click)="deletePlan(plan)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && plans.length === 0 && !showForm" class="empty-state">
+    <mat-icon>event_note</mat-icon>
+    <h2>No meal plans yet</h2>
+    <p>Create your first meal plan to organize your weekly meals and generate shopping lists.</p>
+    <button mat-raised-button color="primary" (click)="showForm = true">
+      <mat-icon>add</mat-icon> Create Your First Plan
+    </button>
+  </div>
+
+</div>

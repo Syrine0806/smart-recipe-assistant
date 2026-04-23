@@ -1,0 +1,143 @@
+<div class="admin-page">
+
+  <div class="page-header">
+    <div class="page-header__title">
+      <mat-icon>calendar_month</mat-icon>
+      <h1>Meal Plan Management</h1>
+    </div>
+    <p class="page-header__sub">{{ filtered.length }} meal plans</p>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matSuffix>search</mat-icon>
+      <input matInput placeholder="Search by name or user..." [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()">
+    </mat-form-field>
+  </div>
+
+  <div *ngIf="error" class="error-banner">
+    <mat-icon>error_outline</mat-icon> {{ error }}
+  </div>
+
+  <div *ngIf="loading || viewLoading" class="loading-row">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <!-- Detail view -->
+  <mat-card *ngIf="viewingPlan && !viewLoading" class="detail-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>calendar_month</mat-icon> {{ viewingPlan.name }}
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="detail-header">
+        <span><strong>User:</strong> {{ viewingPlan.username }}</span>
+        <span><strong>Period:</strong> {{ viewingPlan.startDate | date:'mediumDate' }} &ndash; {{ viewingPlan.endDate | date:'mediumDate' }}</span>
+        <span><strong>Items:</strong> {{ viewingPlan.items.length }}</span>
+      </div>
+
+      <table mat-table [dataSource]="viewingPlan.items" class="data-table" *ngIf="viewingPlan.items.length > 0">
+        <ng-container matColumnDef="dayName">
+          <th mat-header-cell *matHeaderCellDef>Day</th>
+          <td mat-cell *matCellDef="let item">{{ item.dayName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="mealType">
+          <th mat-header-cell *matHeaderCellDef>Meal</th>
+          <td mat-cell *matCellDef="let item">
+            <span class="cat-badge">{{ item.mealType | titlecase }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="recipe">
+          <th mat-header-cell *matHeaderCellDef>Recipe</th>
+          <td mat-cell *matCellDef="let item">{{ item.recipe?.title || 'Unknown' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="servings">
+          <th mat-header-cell *matHeaderCellDef>Servings</th>
+          <td mat-cell *matCellDef="let item">{{ item.servings }}</td>
+        </ng-container>
+        <ng-container matColumnDef="calories">
+          <th mat-header-cell *matHeaderCellDef>Calories</th>
+          <td mat-cell *matCellDef="let item">{{ item.recipe?.calories || '-' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['dayName','mealType','recipe','servings','calories']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['dayName','mealType','recipe','servings','calories'];" class="table-row"></tr>
+      </table>
+
+      <div class="table-empty" *ngIf="viewingPlan.items.length === 0">
+        <p>This meal plan has no items.</p>
+      </div>
+
+      <div class="edit-actions">
+        <button mat-button (click)="closeDetail()">
+          <mat-icon>arrow_back</mat-icon> Back to List
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Table -->
+  <mat-card *ngIf="!loading && !viewingPlan" class="table-card">
+    <mat-card-content>
+      <div class="table-empty" *ngIf="filtered.length === 0">
+        <mat-icon>calendar_month</mat-icon>
+        <p>No meal plans found.</p>
+      </div>
+      <table mat-table [dataSource]="filtered" class="data-table" *ngIf="filtered.length > 0">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let p">{{ p.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let p">{{ p.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let p">{{ p.username || 'Unknown' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef>Period</th>
+          <td mat-cell *matCellDef="let p">
+            {{ p.startDate | date:'shortDate' }} &ndash; {{ p.endDate | date:'shortDate' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="itemCount">
+          <th mat-header-cell *matHeaderCellDef>Items</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="cat-badge">{{ p.itemCount }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell *matCellDef="let p">{{ p.createdAt | date:'shortDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-icon-button matTooltip="View details" (click)="viewPlan(p)">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Delete"
+                    [disabled]="deletingId === p.id" (click)="deleteMealPlan(p)">
+              <mat-icon>{{ deletingId === p.id ? 'hourglass_empty' : 'delete' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+</div>

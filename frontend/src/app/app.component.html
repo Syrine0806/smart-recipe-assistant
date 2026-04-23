@@ -1,12 +1,14 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div class="app-shell">
   <!-- Global loading overlay -->
-  <div *ngIf="isLoading$ | async" class="global-loader">
+  <div *ngIf="isLoading$ | async" class="global-loader" role="status" aria-label="Loading">
     <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
   </div>
 
   <app-header></app-header>
 
-  <main class="main-content">
+  <main id="main-content" class="main-content">
     <router-outlet></router-outlet>
   </main>
 

@@ -69,6 +69,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.router.navigate(['/recipes'], { queryParams: { category } });
   }
 
+  trackByIndex(index: number): number { return index; }
+  trackByRecipe(_: number, recipe: Recipe): string { return recipe.id; }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

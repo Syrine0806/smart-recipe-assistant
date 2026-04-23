@@ -40,5 +40,32 @@
       ></app-recipe-card>
     </div>
 
+    <!-- Recommendations -->
+    <div *ngIf="showRecs && recommendations.length > 0" class="recs-section fade-in-up">
+      <div class="recs-header">
+        <mat-icon>auto_awesome</mat-icon>
+        <div>
+          <h2>Recommended For You</h2>
+          <p>{{ recommendationsMessage }}</p>
+        </div>
+      </div>
+      <div class="recipes-grid">
+        <div *ngFor="let rec of recommendations; trackBy: trackByIndex" class="rec-card-wrap">
+          <app-recipe-card
+            [recipe]="rec"
+            (viewRecipe)="navigateToRecipe($event)"
+          ></app-recipe-card>
+          <div class="rec-reason">
+            <mat-icon>lightbulb</mat-icon> {{ rec.reason }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loadingRecs" class="recs-loading">
+      <mat-spinner diameter="32"></mat-spinner>
+      <span>Finding recipes you'll love...</span>
+    </div>
+
   </div>
 </div>

@@ -47,22 +47,19 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  backdrop-filter: blur(4px);
-
-  &.chip-easy   { background: rgba(232,245,233,.92); color: #2e7d32; }
-  &.chip-medium { background: rgba(255,243,224,.92); color: #e65100; }
-  &.chip-hard   { background: rgba(252,228,236,.92); color: #c62828; }
+  &.chip-easy   { background: var(--chip-easy-bg); color: var(--chip-easy-text); }
+  &.chip-medium { background: var(--chip-medium-bg); color: var(--chip-medium-text); }
+  &.chip-hard   { background: var(--chip-hard-bg); color: var(--chip-hard-text); }
 }
 
 .fav-btn {
   position: absolute !important;
   top: 8px;
   right: 8px;
-  background: rgba(255,255,255,.85) !important;
-  backdrop-filter: blur(4px);
-  mat-icon { color: #bdbdbd; transition: color 200ms, transform 200ms; }
-  mat-icon.is-favorite { color: #e53935; transform: scale(1.2); }
-  &:hover mat-icon { color: #e53935; }
+  background: rgba(255,255,255,.9) !important;
+  mat-icon { color: var(--scrollbar); transition: color 200ms, transform 200ms; }
+  mat-icon.is-favorite { color: var(--warn); transform: scale(1.2); }
+  &:hover mat-icon { color: var(--warn); }
 }
 
 // ── Content ──────────────────────────────────────────────────
@@ -135,7 +132,7 @@
     font-size: 16px;
     width: 16px;
     height: 16px;
-    color: #ffa726;
+    color: var(--star-color);
   }
 
   .rating-num {
@@ -154,7 +151,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--accent);
-  background: #e8f5e9;
+  background: var(--bg-success);
   border-radius: 8px;
   padding: 4px 10px;
   align-self: flex-start;

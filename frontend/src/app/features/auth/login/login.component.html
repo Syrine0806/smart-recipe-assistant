@@ -27,23 +27,23 @@
           <mat-form-field appearance="outline">
             <mat-label>Email</mat-label>
             <input matInput type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
-            <mat-icon matPrefix>email</mat-icon>
+            <mat-icon matSuffix>email</mat-icon>
             <mat-error>{{ getError(loginForm, 'email') }}</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Password</mat-label>
             <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="current-password">
-            <mat-icon matPrefix>lock</mat-icon>
-            <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
-              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword"
+                    [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+              <mat-icon aria-hidden="true">{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             <mat-error>{{ getError(loginForm, 'password') }}</mat-error>
           </mat-form-field>
 
           <!-- Error -->
-          <div *ngIf="errorMessage" class="form-error">
-            <mat-icon>error_outline</mat-icon> {{ errorMessage }}
+          <div *ngIf="errorMessage" class="form-error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon> {{ errorMessage }}
           </div>
 
           <button
@@ -53,7 +53,7 @@
             [disabled]="isLoading"
           >
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-            <mat-icon *ngIf="!isLoading">login</mat-icon>
+            <mat-icon *ngIf="!isLoading" aria-hidden="true">login</mat-icon>
             {{ isLoading ? 'Signing In…' : 'Sign In' }}
           </button>
         </form>
@@ -66,31 +66,31 @@
           <mat-form-field appearance="outline">
             <mat-label>Username</mat-label>
             <input matInput formControlName="username" placeholder="Chef Mario">
-            <mat-icon matPrefix>person</mat-icon>
+            <mat-icon matSuffix aria-hidden="true">person</mat-icon>
             <mat-error>{{ getError(registerForm, 'username') }}</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Email</mat-label>
             <input matInput type="email" formControlName="email" placeholder="you@example.com">
-            <mat-icon matPrefix>email</mat-icon>
+            <mat-icon matSuffix aria-hidden="true">email</mat-icon>
             <mat-error>{{ getError(registerForm, 'email') }}</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Password</mat-label>
             <input matInput [type]="hideRegisterPassword ? 'password' : 'text'" formControlName="password">
-            <mat-icon matPrefix>lock</mat-icon>
-            <button mat-icon-button matSuffix type="button" (click)="hideRegisterPassword = !hideRegisterPassword">
-              <mat-icon>{{ hideRegisterPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hideRegisterPassword = !hideRegisterPassword"
+                    [attr.aria-label]="hideRegisterPassword ? 'Show password' : 'Hide password'">
+              <mat-icon aria-hidden="true">{{ hideRegisterPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             <mat-hint>Minimum 6 characters</mat-hint>
             <mat-error>{{ getError(registerForm, 'password') }}</mat-error>
           </mat-form-field>
 
           <!-- Error -->
-          <div *ngIf="errorMessage" class="form-error">
-            <mat-icon>error_outline</mat-icon> {{ errorMessage }}
+          <div *ngIf="errorMessage" class="form-error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon> {{ errorMessage }}
           </div>
 
           <button
@@ -100,7 +100,7 @@
             [disabled]="isLoading"
           >
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-            <mat-icon *ngIf="!isLoading">person_add</mat-icon>
+            <mat-icon *ngIf="!isLoading" aria-hidden="true">person_add</mat-icon>
             {{ isLoading ? 'Creating Account…' : 'Create Account' }}
           </button>
         </form>

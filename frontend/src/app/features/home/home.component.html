@@ -37,7 +37,7 @@
 <!-- ═══ STATS STRIP ════════════════════════════════════════════════════════ -->
 <section class="stats-strip">
   <div class="container stats-grid">
-    <div *ngFor="let s of stats" class="stat-item">
+    <div *ngFor="let s of stats; trackBy: trackByIndex" class="stat-item">
       <mat-icon>{{ s.icon }}</mat-icon>
       <span class="stat-value">{{ s.value }}</span>
       <span class="stat-label">{{ s.label }}</span>
@@ -50,7 +50,7 @@
   <h2 class="section-title">Browse by Category</h2>
   <div class="categories-grid">
     <button
-      *ngFor="let cat of categories"
+      *ngFor="let cat of categories; trackBy: trackByIndex"
       class="category-card"
       (click)="browseCategory(cat.value)"
       appHighlight
@@ -70,7 +70,7 @@
 
   <!-- Loading skeletons -->
   <div *ngIf="isLoading" class="recipes-grid">
-    <div *ngFor="let _ of [1,2,3,4,5,6]" class="skeleton-card">
+    <div *ngFor="let _ of [1,2,3,4,5,6]; trackBy: trackByIndex" class="skeleton-card">
       <div class="skeleton" style="height:200px;border-radius:12px 12px 0 0"></div>
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
         <div class="skeleton" style="height:14px;width:40%"></div>
@@ -91,7 +91,7 @@
   <!-- Recipe grid -->
   <div *ngIf="!isLoading && !error" class="recipes-grid">
     <app-recipe-card
-      *ngFor="let recipe of featuredRecipes"
+      *ngFor="let recipe of featuredRecipes; trackBy: trackByRecipe"
       [recipe]="recipe"
       (viewRecipe)="navigateToRecipe($event)"
       class="fade-in-up"

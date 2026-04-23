@@ -25,6 +25,7 @@ export interface Recipe {
   matchScore?: number;
   matchedIngredients?: string[];
   missingIngredients?: string[];
+  aiReason?: string;
 }
 
 export interface RecipeFilter {
@@ -44,4 +45,5 @@ export interface AISuggestionResponse {
   suggestions: Recipe[];
   message: string;
   ingredientsProvided: string[];
+  source: 'openai' | 'fallback';
 }

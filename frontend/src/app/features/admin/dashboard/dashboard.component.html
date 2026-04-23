@@ -23,8 +23,7 @@
 
     <!-- Stat cards -->
     <div class="stats-grid">
-      <mat-card class="stat-card" *ngFor="let c of statCards"
-                [style.border-top-color]="c.color">
+      <mat-card class="stat-card" *ngFor="let c of statCards; trackBy: trackByIndex">
         <mat-card-content>
           <div class="stat-card__icon" [style.background]="c.color + '22'">
             <mat-icon [style.color]="c.color">{{ c.icon }}</mat-icon>
@@ -49,7 +48,7 @@
         </mat-card-header>
         <mat-card-content>
           <div class="bar-chart">
-            <div *ngFor="let entry of objectEntries(stats!.byDifficulty)" class="bar-row">
+            <div *ngFor="let entry of difficultyEntries; trackBy: trackByIndex" class="bar-row">
               <span class="bar-label">{{ entry[0] | titlecase }}</span>
               <div class="bar-track">
                 <div class="bar-fill"
@@ -72,7 +71,7 @@
         </mat-card-header>
         <mat-card-content>
           <div class="bar-chart">
-            <div *ngFor="let entry of objectEntries(stats!.byCategory)" class="bar-row">
+            <div *ngFor="let entry of categoryEntries; trackBy: trackByIndex" class="bar-row">
               <span class="bar-label">{{ entry[0] | titlecase }}</span>
               <div class="bar-track">
                 <div class="bar-fill"
@@ -87,24 +86,6 @@
       </mat-card>
 
     </div>
-
-    <!-- Quick links -->
-    <mat-card class="quick-links">
-      <mat-card-header>
-        <mat-card-title><mat-icon>bolt</mat-icon> Quick Actions</mat-card-title>
-      </mat-card-header>
-      <mat-card-content class="quick-links__row">
-        <a mat-raised-button color="primary" routerLink="/admin/users">
-          <mat-icon>people</mat-icon> Manage Users
-        </a>
-        <a mat-stroked-button routerLink="/recipes">
-          <mat-icon>restaurant_menu</mat-icon> Browse Recipes
-        </a>
-        <a mat-stroked-button routerLink="/ai-assistant">
-          <mat-icon>auto_awesome</mat-icon> AI Assistant
-        </a>
-      </mat-card-content>
-    </mat-card>
 
   </ng-container>
 </div>

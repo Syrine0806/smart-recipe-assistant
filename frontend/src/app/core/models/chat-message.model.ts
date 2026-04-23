@@ -8,7 +8,13 @@ export interface ChatMessage {
   isTyping?: boolean;
 }
 
+export interface ChatHistoryEntry {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface ChatResponse {
   response: string;
   timestamp: string;
+  source: 'openai' | 'fallback';
 }

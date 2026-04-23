@@ -59,6 +59,8 @@ export class RecipeFilterComponent implements OnInit, OnDestroy {
     this.filterForm.reset({ search: '', category: 'all', difficulty: 'all', maxCookTime: null });
   }
 
+  trackByIndex(index: number): number { return index; }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

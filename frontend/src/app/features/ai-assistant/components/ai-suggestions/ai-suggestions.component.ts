@@ -15,6 +15,7 @@ export class AiSuggestionsComponent {
   @Input() message = '';
   @Input() isLoading = false;
   @Input() ingredientsProvided: string[] = [];
+  @Input() source: 'openai' | 'fallback' | null = null;
   @Output() tryAgain = new EventEmitter<void>();
 
   constructor(private router: Router) {}
@@ -22,6 +23,9 @@ export class AiSuggestionsComponent {
   viewRecipe(id: string): void {
     this.router.navigate(['/recipes', id]);
   }
+
+  trackByIndex(index: number): number { return index; }
+  trackByRecipe(_: number, recipe: Recipe): string { return recipe.id; }
 
   get matchClass(): string {
     if (!this.suggestions.length) return '';

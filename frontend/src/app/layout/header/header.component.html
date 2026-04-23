@@ -12,6 +12,7 @@
       <a mat-button routerLink="/home"         routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:true}">Home</a>
       <a mat-button routerLink="/recipes"      routerLinkActive="active-link">Recipes</a>
       <a mat-button routerLink="/ai-assistant" routerLinkActive="active-link">AI Assistant</a>
+      <a mat-button routerLink="/meal-plans"   routerLinkActive="active-link" *ngIf="currentUser">Meal Plans</a>
       <a mat-button routerLink="/admin"        routerLinkActive="active-link"
          *ngIf="isAdmin" class="admin-link">
         <mat-icon>admin_panel_settings</mat-icon> Admin
@@ -28,8 +29,9 @@
       matBadgeColor="accent"
       matTooltip="Favorites"
       class="fav-icon-btn"
+      aria-label="Favorites"
     >
-      <mat-icon>favorite</mat-icon>
+      <mat-icon aria-hidden="true">favorite</mat-icon>
     </a>
 
     <!-- Auth actions -->
@@ -52,6 +54,9 @@
         <button mat-menu-item routerLink="/favorites">
           <mat-icon>favorite</mat-icon> My Favorites
         </button>
+        <button mat-menu-item routerLink="/meal-plans">
+          <mat-icon>calendar_month</mat-icon> Meal Plans
+        </button>
         <button mat-menu-item routerLink="/ai-assistant">
           <mat-icon>auto_awesome</mat-icon> AI Assistant
         </button>
@@ -70,13 +75,14 @@
     </ng-template>
 
     <!-- Mobile menu -->
-    <button mat-icon-button class="show-mobile" [matMenuTriggerFor]="mobileMenu">
-      <mat-icon>menu</mat-icon>
+    <button mat-icon-button class="show-mobile" [matMenuTriggerFor]="mobileMenu" aria-label="Open navigation menu">
+      <mat-icon aria-hidden="true">menu</mat-icon>
     </button>
     <mat-menu #mobileMenu="matMenu">
       <button mat-menu-item routerLink="/home">Home</button>
       <button mat-menu-item routerLink="/recipes">Recipes</button>
       <button mat-menu-item routerLink="/ai-assistant">AI Assistant</button>
+      <button mat-menu-item routerLink="/meal-plans" *ngIf="currentUser">Meal Plans</button>
       <button mat-menu-item routerLink="/favorites">Favorites</button>
       <button mat-menu-item routerLink="/admin" *ngIf="isAdmin">
         <mat-icon>admin_panel_settings</mat-icon> Admin Panel
