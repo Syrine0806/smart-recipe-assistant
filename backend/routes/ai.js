@@ -1,64 +1,66 @@
-const express = require('express');
-const recipes = require('../data/recipes.json');
-const router = express.Router();
+const express      = require('express');
+const { prisma }   = require('../config/db');
+const asyncHandler = require('../middleware/asyncHandler');
+const { getClient, MODEL } = require('../config/openai');
+const { getRecipeContext }  = require('../services/recipeContext');
+const router       = express.Router();
 
-// POST /api/ai/suggest — AI-powered recipe suggestions based on ingredients
-router.post('/suggest', (req, res) => {
-  const { ingredients } = req.body;
+// ═══════════════════════════════════════════════════════════════════════════════
+// Shared helpers
+// ═══════════════════════════════════════════════════════════════════════════════
 
-  if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
-    return res.status(400).json({ error: 'Provide a non-empty ingredients array' });
-  }
+function toRecipe(r) {
+  return {
+    id:            String(r.id),
+    title:         r.title,
+    description:   r.description,
+    ingredients:   r.ingredients,
+    instructions:  r.instructions,
+    cookTime:      r.cookTime,
+    prepTime:      r.prepTime,
+    servings:      r.servings,
+    difficulty:    r.difficulty,
+    category:      r.category,
+    image:         r.image,
+    calories:      r.calories,
+    rating:        r.rating,
+    tags:          r.tags,
+    nutritionInfo: r.nutritionInfo,
+  };
+}
 
-  const normalized = ingredients.map(i => i.toLowerCase().trim()).filter(Boolean);
+// ═══════════════════════════════════════════════════════════════════════════════
+// Fallback: local ingredient scoring (original algorithm, preserved as-is)
+// ═══════════════════════════════════════════════════════════════════════════════
 
-  const scored = recipes.map(recipe => {
+function localScoreRecipes(allRecipes, normalizedIngredients) {
+  return allRecipes.map(recipe => {
     const matched = recipe.ingredients.filter(ri =>
-      normalized.some(ni => ri.toLowerCase().includes(ni) || ni.includes(ri.toLowerCase()))
+      normalizedIngredients.some(ni => ri.toLowerCase().includes(ni) || ni.includes(ri.toLowerCase()))
     );
     const missing = recipe.ingredients.filter(ri =>
-      !normalized.some(ni => ri.toLowerCase().includes(ni) || ni.includes(ri.toLowerCase()))
+      !normalizedIngredients.some(ni => ri.toLowerCase().includes(ni) || ni.includes(ri.toLowerCase()))
     );
     const score = Math.round((matched.length / recipe.ingredients.length) * 100);
 
     return { ...recipe, matchScore: score, matchedIngredients: matched, missingIngredients: missing };
   });
+}
 
-  const suggestions = scored
-    .filter(r => r.matchScore >= 25)
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, 6);
-
-  let message;
+function fallbackSuggestMessage(suggestions, ingredients) {
   if (suggestions.length === 0) {
-    message = `I couldn't find recipes matching "${ingredients.join(', ')}". Try ingredients like eggs, chicken, pasta, or tomatoes.`;
+    return `I couldn't find recipes matching "${ingredients.join(', ')}". Try ingredients like eggs, chicken, pasta, or tomatoes.`;
   } else if (suggestions[0].matchScore >= 80) {
-    message = `Great news! I found ${suggestions.length} perfect recipe${suggestions.length > 1 ? 's' : ''} for your ingredients!`;
+    return `Great news! I found ${suggestions.length} perfect recipe${suggestions.length > 1 ? 's' : ''} for your ingredients!`;
   } else if (suggestions[0].matchScore >= 50) {
-    message = `Found ${suggestions.length} great match${suggestions.length > 1 ? 'es' : ''}! You may need a few extra ingredients.`;
-  } else {
-    message = `Here are ${suggestions.length} recipe idea${suggestions.length > 1 ? 's' : ''} — some extra ingredients needed.`;
+    return `Found ${suggestions.length} great match${suggestions.length > 1 ? 'es' : ''}! You may need a few extra ingredients.`;
   }
+  return `Here are ${suggestions.length} recipe idea${suggestions.length > 1 ? 's' : ''} — some extra ingredients needed.`;
+}
 
-  setTimeout(() => {
-    res.json({ suggestions, message, ingredientsProvided: ingredients });
-  }, 700);
-});
-
-// POST /api/ai/chat — AI chatbot response
-router.post('/chat', (req, res) => {
-  const { message } = req.body;
-
-  if (!message || typeof message !== 'string') {
-    return res.status(400).json({ error: 'Message string is required' });
-  }
-
-  const response = generateResponse(message.toLowerCase().trim());
-
-  setTimeout(() => {
-    res.json({ response, timestamp: new Date().toISOString() });
-  }, 800);
-});
+// ═══════════════════════════════════════════════════════════════════════════════
+// Fallback: regex chatbot (original algorithm, preserved as-is)
+// ═══════════════════════════════════════════════════════════════════════════════
 
 function generateResponse(msg) {
   if (msg.match(/^(hi|hello|hey|good\s(morning|evening|afternoon))/)) {
@@ -133,5 +135,224 @@ function generateResponse(msg) {
 
   return defaults[Math.floor(Math.random() * defaults.length)];
 }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// System prompts
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const CHAT_SYSTEM_PROMPT = `You are the Smart Recipe Assistant, a friendly and knowledgeable cooking chatbot for a recipe web application. You help users discover recipes, plan meals, get cooking tips, and answer food-related questions.
+
+IMPORTANT RULES:
+- You can ONLY recommend recipes that exist in the database below. Never invent recipes that are not listed.
+- When suggesting a recipe, always mention its name exactly as listed, along with its cook time, calories, and difficulty.
+- If the user asks about a recipe or ingredient not in the database, acknowledge that it is not currently available and suggest similar alternatives from the list.
+- Keep responses concise (2-4 short paragraphs max). Use bullet points for lists of recipes.
+- Use markdown formatting (bold for recipe names, bullet points for lists).
+- You can answer general cooking questions (techniques, substitutions, food safety) using your general knowledge.
+- If the user asks something completely unrelated to food or cooking, politely redirect them.
+- Be warm and encouraging but concise.
+
+RECIPE DATABASE:
+`;
+
+function buildSuggestPrompt(ingredients, candidates) {
+  const candidateLines = candidates.map(c =>
+    `- [#${c.id}] ${c.title} (${c.matchScore}% match) | ` +
+    `Matched: ${c.matchedIngredients.join(', ')} | ` +
+    `Missing: ${c.missingIngredients.join(', ')} | ` +
+    `${c.calories}cal, ${c.difficulty}, ${c.cookTime + c.prepTime}min`
+  ).join('\n');
+
+  return `You are a recipe recommendation engine. The user has these ingredients available:
+${ingredients.join(', ')}
+
+Below are candidate recipes from our database, pre-scored by ingredient match percentage.
+Your job is to:
+1. Re-rank them by how practical they are to make with the user's ingredients (consider: are the missing ingredients common pantry staples? Is the recipe achievable with simple substitutions?)
+2. Select the best 6 (or fewer if less are viable). Only include recipes that are somewhat reasonable to make.
+3. For each selected recipe, write a brief reason (1-2 sentences) explaining the match quality and what the user would still need.
+4. Write a short overall message to the user (1-2 sentences, friendly tone).
+
+CANDIDATES:
+${candidateLines}
+
+You MUST respond in this exact JSON format and nothing else:
+{
+  "rankings": [
+    { "recipeId": "3", "reason": "A great match because..." },
+    { "recipeId": "1", "reason": "You have most of the key ingredients..." }
+  ],
+  "message": "Great news! Here are recipes that work well with your ingredients."
+}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// POST /api/ai/chat  —  GPT-powered chatbot with multi-turn history
+// ═══════════════════════════════════════════════════════════════════════════════
+
+router.post('/chat', asyncHandler(async (req, res) => {
+  const { message, history } = req.body;
+
+  if (!message || typeof message !== 'string') {
+    return res.status(400).json({ error: 'Message string is required' });
+  }
+
+  const client = getClient();
+
+  // ── Fallback path: no OpenAI key configured ──
+  if (!client) {
+    const response = generateResponse(message.toLowerCase().trim());
+    return res.json({ response, timestamp: new Date().toISOString(), source: 'fallback' });
+  }
+
+  // ── GPT path ──
+  try {
+    // Fetch recipe context for the system prompt
+    const recipeContext = await getRecipeContext();
+    const systemMessage = { role: 'system', content: CHAT_SYSTEM_PROMPT + recipeContext };
+
+    // Build messages array: system + history + current message
+    const messages = [systemMessage];
+
+    // Append conversation history (if provided), filtered to valid roles
+    if (Array.isArray(history)) {
+      const validRoles = new Set(['user', 'assistant']);
+      const filtered = history
+        .filter(m => m && validRoles.has(m.role) && typeof m.content === 'string')
+        .map(m => ({ role: m.role, content: m.content }));
+
+      // Trim to last 18 messages to keep token count manageable
+      const trimmed = filtered.length > 18 ? filtered.slice(-18) : filtered;
+      messages.push(...trimmed);
+    }
+
+    // Append the current user message
+    messages.push({ role: 'user', content: message });
+
+    const completion = await client.chat.completions.create({
+      model: MODEL,
+      messages,
+      max_tokens: 500,
+      temperature: 0.7,
+    });
+
+    const responseText = completion.choices[0]?.message?.content;
+    if (!responseText) throw new Error('Empty response from OpenAI');
+
+    return res.json({
+      response:  responseText,
+      timestamp: new Date().toISOString(),
+      source:    'openai',
+    });
+  } catch (err) {
+    console.error('[AI Chat] OpenAI error, falling back to local:', err.message);
+    const response = generateResponse(message.toLowerCase().trim());
+    return res.json({ response, timestamp: new Date().toISOString(), source: 'fallback' });
+  }
+}));
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// POST /api/ai/suggest  —  GPT-enhanced recipe suggestions
+// ═══════════════════════════════════════════════════════════════════════════════
+
+router.post('/suggest', asyncHandler(async (req, res) => {
+  const { ingredients } = req.body;
+
+  if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+    return res.status(400).json({ error: 'Provide a non-empty ingredients array' });
+  }
+
+  const normalized = ingredients.map(i => i.toLowerCase().trim()).filter(Boolean);
+
+  // ── Step 1: local scoring (always runs — it's free and fast) ──
+  const rows = await prisma.recipe.findMany();
+  const allRecipes = rows.map(toRecipe);
+  const scored = localScoreRecipes(allRecipes, normalized);
+
+  const client = getClient();
+
+  // ── Candidate selection ──
+  // Any recipe with at least 1 matched ingredient is a candidate.
+  // Recipes have 7-13 ingredients, so 1 match on a 10-ingredient recipe = 10%.
+  // A fixed percentage threshold (e.g. 15%) blocks all single-ingredient searches.
+  const gptCandidates = scored
+    .filter(r => r.matchScore > 0)
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, 10);
+
+  if (!client || gptCandidates.length === 0) {
+    const suggestions = scored
+      .filter(r => r.matchScore > 0)
+      .sort((a, b) => b.matchScore - a.matchScore)
+      .slice(0, 6);
+
+    return res.json({
+      suggestions,
+      message: fallbackSuggestMessage(suggestions, ingredients),
+      ingredientsProvided: ingredients,
+      source: 'fallback',
+    });
+  }
+
+  // ── Step 2: GPT re-ranking ──
+  try {
+    const prompt = buildSuggestPrompt(ingredients, gptCandidates);
+
+    const completion = await client.chat.completions.create({
+      model: MODEL,
+      messages: [{ role: 'system', content: prompt }],
+      max_tokens: 600,
+      temperature: 0.3,
+      response_format: { type: 'json_object' },
+    });
+
+    const raw = completion.choices[0]?.message?.content;
+    if (!raw) throw new Error('Empty response from OpenAI');
+
+    const parsed = JSON.parse(raw);
+
+    if (!parsed.rankings || !Array.isArray(parsed.rankings)) {
+      throw new Error('Invalid rankings format from OpenAI');
+    }
+
+    // Re-order candidates based on GPT's ranking and attach aiReason
+    const rankedSuggestions = [];
+    for (const rank of parsed.rankings.slice(0, 6)) {
+      const candidate = gptCandidates.find(c => String(c.id) === String(rank.recipeId));
+      if (candidate) {
+        rankedSuggestions.push({
+          ...candidate,
+          aiReason: rank.reason || '',
+        });
+      }
+    }
+
+    // If GPT returned no usable rankings, fall through to local results
+    if (rankedSuggestions.length === 0) {
+      throw new Error('GPT returned no valid rankings');
+    }
+
+    return res.json({
+      suggestions:         rankedSuggestions,
+      message:             parsed.message || fallbackSuggestMessage(rankedSuggestions, ingredients),
+      ingredientsProvided: ingredients,
+      source:              'openai',
+    });
+  } catch (err) {
+    console.error('[AI Suggest] OpenAI error, falling back to local:', err.message);
+
+    const suggestions = scored
+      .filter(r => r.matchScore > 0)
+      .sort((a, b) => b.matchScore - a.matchScore)
+      .slice(0, 6);
+
+    return res.json({
+      suggestions,
+      message: fallbackSuggestMessage(suggestions, ingredients),
+      ingredientsProvided: ingredients,
+      source: 'fallback',
+    });
+  }
+}));
 
 module.exports = router;

@@ -1,0 +1,131 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Smart Recipe Assistant — Prisma Schema
+// ═══════════════════════════════════════════════════════════════════════════════
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Core tables ─────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  role      String   @default("user") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  reviews   Review[]
+  mealPlans MealPlan[]
+  favorites Favorite[]
+
+  @@map("users")
+}
+
+model Recipe {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(255)
+  description   String   @db.Text
+  ingredients   String[] @default([])
+  instructions  String[] @default([])
+  cookTime      Int      @default(0) @map("cook_time")
+  prepTime      Int      @default(0) @map("prep_time")
+  servings      Int      @default(1)
+  difficulty    String   @default("easy") @db.VarChar(20)
+  category      String   @db.VarChar(100)
+  image         String   @default("") @db.Text
+  calories      Int      @default(0)
+  rating        Float    @default(0.0)
+  tags          String[] @default([])
+  nutritionInfo Json     @default("{}") @map("nutrition_info") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  reviews       Review[]
+  mealPlanItems MealPlanItem[]
+  favorites     Favorite[]
+
+  @@index([category], name: "idx_recipes_category")
+  @@index([difficulty], name: "idx_recipes_difficulty")
+  @@index([tags], name: "idx_recipes_tags")
+  @@index([rating(sort: Desc)], name: "idx_recipes_rating")
+  @@map("recipes")
+}
+
+// ─── Feature 1: Reviews & Ratings ────────────────────────────────────────────
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  recipeId  Int      @map("recipe_id")
+  rating    Int
+  comment   String   @default("") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId], name: "idx_reviews_recipe")
+  @@index([userId], name: "idx_reviews_user")
+  @@map("reviews")
+}
+
+// ─── Feature 2: Meal Planning & Shopping Lists ───────────────────────────────
+
+model MealPlan {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String   @db.VarChar(255)
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items MealPlanItem[]
+
+  @@index([userId], name: "idx_meal_plans_user")
+  @@map("meal_plans")
+}
+
+model MealPlanItem {
+  id         Int      @id @default(autoincrement())
+  mealPlanId Int      @map("meal_plan_id")
+  recipeId   Int      @map("recipe_id")
+  dayOfWeek  Int      @map("day_of_week")
+  mealType   String   @map("meal_type") @db.VarChar(20)
+  servings   Int      @default(1)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([mealPlanId], name: "idx_meal_plan_items_plan")
+  @@map("meal_plan_items")
+}
+
+// ─── Feature 3: Favorites ────────────────────────────────────────────────────
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  recipeId  Int      @map("recipe_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([userId], name: "idx_favorites_user")
+  @@index([recipeId], name: "idx_favorites_recipe")
+  @@map("favorites")
+}
