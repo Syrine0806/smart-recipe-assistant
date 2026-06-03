@@ -1,0 +1,199 @@
+@startuml smart_recipe_class_diagram
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classFontSize 13
+skinparam packageFontStyle bold
+skinparam packageFontSize 12
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 80
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classBorderColor black
+skinparam packageBackgroundColor white
+skinparam packageBorderColor black
+skinparam ArrowColor black
+
+' ─────────────────────────────────────────
+'  ENUMERATIONS
+' ─────────────────────────────────────────
+
+enum UserRole {
+  user
+  admin
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+enum MealType {
+  breakfast
+  lunch
+  dinner
+  snack
+}
+
+enum DayOfWeek {
+  0 : Sunday
+  1 : Monday
+  2 : Tuesday
+  3 : Wednesday
+  4 : Thursday
+  5 : Friday
+  6 : Saturday
+}
+
+enum ReviewRating {
+  1
+  2
+  3
+  4
+  5
+}
+
+' ─────────────────────────────────────────
+'  DATABASE ENTITIES
+' ─────────────────────────────────────────
+
+package "Database Entities" <<Rectangle>> {
+
+  class User <<Entity>> {
+    - id : string
+    - username : string
+    - email : string
+    - password : string
+    - role : UserRole
+    - createdAt : timestamp
+    - updatedAt : timestamp
+    --
+    + register(username, email, password) : User + token
+    + login(email, password) : User + token
+    + verify(token) : User
+    + listAll() : User[]
+    + updateRole(id, role) : User
+    + delete(id) : void
+  }
+
+  class Recipe <<Entity>> {
+    - id : string
+    - title : string
+    - description : string
+    - ingredients : string[]
+    - instructions : string[]
+    - cookTime : number
+    - prepTime : number
+    - servings : number
+    - difficulty : Difficulty
+    - category : string
+    - image : string
+    - calories : number
+    - rating : number
+    - tags : string[]
+    - nutritionInfo : NutritionInfo
+    - createdAt : timestamp
+    - updatedAt : timestamp
+    --
+    + list(search?, category?, difficulty?, maxCookTime?, tags?) : Recipe[]
+    + getById(id) : Recipe
+    + getCategories() : string[]
+    + getFeatured() : Recipe[]
+    + create(data) : Recipe
+    + update(id, partialData) : Recipe
+    + delete(id) : void
+  }
+
+  class Review <<Entity>> {
+    - id : string
+    - userId : string
+    - recipeId : string
+    - rating : ReviewRating
+    - comment : string
+    - username : string
+    - createdAt : timestamp
+    - updatedAt : timestamp
+    --
+    + listByRecipe(recipeId) : ReviewSummary
+    + createOrUpdate(userId, recipeId, rating, comment) : Review
+    + update(id, partialData) : Review
+    + delete(id) : void
+    - recalculateRating(recipeId) : void
+  }
+
+  class MealPlan <<Entity>> {
+    - id : string
+    - userId : string
+    - name : string
+    - startDate : date
+    - endDate : date
+    - itemCount : number
+    - createdAt : timestamp
+    - updatedAt : timestamp
+    --
+    + listByUser(userId) : MealPlan[]
+    + getById(id, userId) : MealPlan + items[]
+    + create(userId, name, startDate, endDate) : MealPlan
+    + update(id, partialData) : MealPlan
+    + delete(id) : void
+    + getShoppingList(id) : ShoppingList
+  }
+
+  class MealPlanItem <<Entity>> {
+    - id : string
+    - mealPlanId : string
+    - recipeId : string
+    - dayOfWeek : DayOfWeek
+    - dayName : string
+    - mealType : MealType
+    - servings : number
+    - recipe : Recipe
+    - createdAt : timestamp
+    --
+    + addToMealPlan(mealPlanId, recipeId, dayOfWeek, mealType, servings?) : MealPlanItem
+    + removeFromMealPlan(mealPlanId, itemId) : void
+  }
+
+  class Favorite <<Entity>> {
+    - id : number
+    - userId : string
+    - recipeId : string
+    - createdAt : timestamp
+    --
+    + listByUser(userId) : FavoritedRecipe[]
+    + add(userId, recipeId) : void
+    + remove(userId, recipeId) : void
+    + check(userId, recipeId) : isFavorited
+    + getRecommendations(userId) : RecommendedRecipe[]
+  }
+}
+
+' ─────────────────────────────────────────
+'  ENTITY RELATIONSHIPS
+' ─────────────────────────────────────────
+
+' User associations (1:N with CASCADE delete)
+User "1" *-- "0..*" Review       : writes >
+User "1" *-- "0..*" MealPlan     : owns >
+User "1" *-- "0..*" Favorite     : saves >
+
+' Recipe associations (1:N with CASCADE delete)
+Recipe "1" *-- "0..*" Review       : receives <
+Recipe "1" *-- "0..*" MealPlanItem : included in <
+Recipe "1" *-- "0..*" Favorite     : saved by <
+
+' MealPlan → MealPlanItem (composition, CASCADE delete)
+MealPlan "1" *-- "0..*" MealPlanItem : contains >
+
+' Enum usage
+User         --> UserRole
+Recipe       --> Difficulty
+MealPlanItem --> MealType
+MealPlanItem --> DayOfWeek
+Review       --> ReviewRating
+
+@enduml

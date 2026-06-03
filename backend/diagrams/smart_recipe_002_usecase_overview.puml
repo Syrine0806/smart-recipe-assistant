@@ -1,0 +1,112 @@
+@startuml smart_recipe_002_usecase_overview
+left to right direction
+
+skinparam actorStyle awesome
+skinparam backgroundColor white
+skinparam defaultFontColor black
+skinparam ArrowColor black
+
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+}
+skinparam actor {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+}
+
+' ── Acteurs (gauche) ─────────────────────────────────────
+actor "Visiteur"                as Visiteur
+actor "Utilisateur\nAuthentifié" as UtilisateurAuth
+actor "Administrateur"          as Admin
+
+UtilisateurAuth --|> Visiteur
+Admin           --|> UtilisateurAuth
+
+' ── Système externe (droite) ─────────────────────────────
+rectangle "OpenAI\n<<Système Externe>>" as OpenAI
+
+' ── Cas d'utilisation — Visiteur ─────────────────────────
+together {
+  (Créer un compte)                 as UC_01
+  (Se connecter)                    as UC_02
+  (Parcourir les recettes)          as UC_03
+  (Voir les détails d'une recette)  as UC_04
+  (Voir les recettes en vedette)    as UC_05
+  (Consulter les avis)              as UC_06
+}
+
+Visiteur -- UC_01
+Visiteur -- UC_02
+Visiteur -- UC_03
+Visiteur -- UC_04
+Visiteur -- UC_05
+Visiteur -- UC_06
+
+' ── Cas d'utilisation — Utilisateur Authentifié ──────────
+together {
+  (Se déconnecter)                  as UC_07
+  (Gérer ses favoris)               as UC_08
+  (Voir les recommandations)        as UC_09
+  (Gérer ses plans de repas)        as UC_10
+  (Ajouter une recette au plan)     as UC_11
+  (Générer une liste de courses)    as UC_12
+  (Gérer son propre avis)           as UC_13
+}
+
+UtilisateurAuth -- UC_07
+UtilisateurAuth -- UC_08
+UtilisateurAuth -- UC_09
+UtilisateurAuth -- UC_10
+UtilisateurAuth -- UC_11
+UtilisateurAuth -- UC_12
+UtilisateurAuth -- UC_13
+
+UC_12 ..> UC_10 : <<inclut>>
+
+' ── Cas d'utilisation — IA (Utilisateur Authentifié) ─────
+together {
+  (Discuter avec l'assistant IA)    as UC_14
+  (Obtenir des suggestions IA)      as UC_15
+}
+
+UtilisateurAuth -- UC_14
+UtilisateurAuth -- UC_15
+
+' ── Cas d'utilisation — Administrateur ───────────────────
+together {
+  (Gérer les recettes)              as UC_16
+  (Gérer tous les avis)             as UC_17
+  (Superviser tous les plans)       as UC_18
+  (Voir les statistiques)           as UC_19
+  (Gérer les utilisateurs)          as UC_20
+  (Gérer tous les favoris)          as UC_21
+}
+
+Admin -- UC_16
+Admin -- UC_17
+Admin -- UC_18
+Admin -- UC_19
+Admin -- UC_20
+Admin -- UC_21
+
+' ── Interactions avec le système OpenAI ──────────────────
+together {
+  (Traiter le message de chat)      as UC_AI1
+  (Reclasser les suggestions)       as UC_AI2
+}
+
+UC_14 ..> UC_AI1 : <<inclut>>
+UC_15 ..> UC_AI2 : <<inclut>>
+
+OpenAI -- UC_AI1
+OpenAI -- UC_AI2
+
+@enduml
