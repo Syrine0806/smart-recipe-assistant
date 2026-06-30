@@ -2,7 +2,7 @@ import {
   Component, Input, Output, EventEmitter, ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Recipe } from '../../../../core/models/recipe.model';
+import { GeneratedRecipe, Recipe } from '../../../../core/models/recipe.model';
 
 @Component({
   selector: 'app-ai-suggestions',
@@ -12,6 +12,7 @@ import { Recipe } from '../../../../core/models/recipe.model';
 })
 export class AiSuggestionsComponent {
   @Input() suggestions: Recipe[] = [];
+  @Input() generatedRecipe: GeneratedRecipe | null = null;
   @Input() message = '';
   @Input() isLoading = false;
   @Input() ingredientsProvided: string[] = [];
@@ -28,6 +29,7 @@ export class AiSuggestionsComponent {
   trackByRecipe(_: number, recipe: Recipe): string { return recipe.id; }
 
   get matchClass(): string {
+    if (this.source === 'openai') return 'match-excellent';
     if (!this.suggestions.length) return '';
     const top = this.suggestions[0].matchScore ?? 0;
     if (top >= 80) return 'match-excellent';

@@ -37,14 +37,16 @@
     <!-- ═══ SUGGESTION TAB ════════════════════════════════════════════════ -->
     <div *ngIf="activeTab === 'suggest'" id="panel-suggest" role="tabpanel" class="tab-content fade-in-up">
       <app-ingredient-input
-        (ingredientsSubmitted)="onIngredientsSubmitted($event)"
+        (databaseRecommendationsRequested)="onDatabaseRecommendationsRequested($event)"
+        (generatedRecipeRequested)="onGeneratedRecipeRequested($event)"
       ></app-ingredient-input>
 
       <div class="suggestions-wrap">
         <app-ai-suggestions
           [suggestions]="suggestions"
+          [generatedRecipe]="generatedRecipe"
           [message]="aiMessage"
-          [isLoading]="isSuggestLoading"
+          [isLoading]="isSuggestLoading || isGenerateLoading"
           [ingredientsProvided]="ingredientsProvided"
           [source]="suggestSource"
           (tryAgain)="onTryAgain()"

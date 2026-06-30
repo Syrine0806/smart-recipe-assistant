@@ -161,10 +161,25 @@
 }
 
 .day-header {
-  background: var(--primary); color: var(--text-on-primary); padding: 10px 12px; text-align: center;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  padding: 10px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .day-name { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.day-calories {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
 
 .meal-slot {
   padding: 8px 10px;

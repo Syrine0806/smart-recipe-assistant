@@ -81,8 +81,13 @@
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+  flex-wrap: wrap;
   border-top: 1px solid var(--border);
   padding-top: 16px;
+
+  @media (max-width: 640px) {
+    justify-content: stretch;
+  }
 }
 
 .suggest-btn {
@@ -93,4 +98,12 @@
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
+
+  @media (max-width: 640px) {
+    flex: 1 1 100%;
+  }
+}
+
+.generate-btn {
+  background: #fff !important;
 }

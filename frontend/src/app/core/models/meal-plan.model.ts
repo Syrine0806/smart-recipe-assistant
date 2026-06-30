@@ -39,6 +39,14 @@ export interface MealPlanDetail extends MealPlan {
   items: MealPlanItem[];
 }
 
+export interface AiMealPlanResponse extends MealPlanDetail {
+  message: string;
+  targetDailyCalories?: number | null;
+  calorieTolerance?: number | null;
+  dailyCalories?: { dayOfWeek: number; dayName: string; calories: number }[];
+  source: 'openai';
+}
+
 export interface MealPlansResponse {
   mealPlans: MealPlan[];
   total: number;

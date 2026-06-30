@@ -180,6 +180,9 @@
       <div class="day-column" *ngFor="let day of days; trackBy: trackByDayOfWeek">
         <div class="day-header">
           <span class="day-name">{{ day.dayName }}</span>
+          <span class="day-calories" *ngIf="getDayCalories(day) > 0">
+            {{ getDayCalories(day) | number:'1.0-0' }} cal
+          </span>
         </div>
 
         <div *ngFor="let type of mealTypes; trackBy: trackByIndex" class="meal-slot">
@@ -205,7 +208,7 @@
               </a>
               <span class="meal-item__meta">
                 {{ item.servings }} serving{{ item.servings !== 1 ? 's' : '' }}
-                <span *ngIf="item.recipe?.calories"> · {{ item.recipe!.calories * item.servings / (item.recipe!.servings || 1) | number:'1.0-0' }} cal</span>
+                <span *ngIf="item.recipe?.calories"> · {{ item.recipe!.calories * item.servings | number:'1.0-0' }} cal</span>
               </span>
             </div>
             <button mat-icon-button class="meal-item__remove" matTooltip="Remove"

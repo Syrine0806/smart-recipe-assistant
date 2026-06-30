@@ -1,7 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { AiService } from '../../core/services/ai.service';
-import { Recipe, AISuggestionResponse } from '../../core/models/recipe.model';
+import { Recipe, AISuggestionResponse, GeneratedRecipe, GeneratedRecipeResponse } from '../../core/models/recipe.model';
 
 @Component({
   selector: 'app-ai-assistant',
@@ -15,15 +15,19 @@ export class AIAssistantComponent implements OnDestroy {
   aiMessage = '';
   ingredientsProvided: string[] = [];
   isSuggestLoading = false;
+  isGenerateLoading = false;
   suggestSource: 'openai' | 'fallback' | null = null;
+  generatedRecipe: GeneratedRecipe | null = null;
 
   private destroy$ = new Subject<void>();
 
   constructor(private aiService: AiService) {}
 
-  onIngredientsSubmitted(ingredients: string[]): void {
+  onDatabaseRecommendationsRequested(ingredients: string[]): void {
     this.isSuggestLoading = true;
+    this.isGenerateLoading = false;
     this.suggestions = [];
+    this.generatedRecipe = null;
     this.aiMessage = '';
     this.suggestSource = null;
     this.ingredientsProvided = ingredients;
@@ -45,11 +49,40 @@ export class AIAssistantComponent implements OnDestroy {
       });
   }
 
+  onGeneratedRecipeRequested(ingredients: string[]): void {
+    this.isGenerateLoading = true;
+    this.isSuggestLoading = false;
+    this.suggestions = [];
+    this.generatedRecipe = null;
+    this.aiMessage = '';
+    this.suggestSource = null;
+    this.ingredientsProvided = ingredients;
+
+    this.aiService.generateRecipe(ingredients)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: GeneratedRecipeResponse) => {
+          this.generatedRecipe = response.recipe;
+          this.aiMessage = response.message;
+          this.suggestSource = response.source;
+          this.isGenerateLoading = false;
+        },
+        error: () => {
+          this.aiMessage = 'Could not reach the AI recipe generator. Please ensure the backend is running.';
+          this.suggestSource = null;
+          this.isGenerateLoading = false;
+        }
+      });
+  }
+
   onTryAgain(): void {
     this.suggestions = [];
+    this.generatedRecipe = null;
     this.aiMessage = '';
     this.ingredientsProvided = [];
     this.suggestSource = null;
+    this.isSuggestLoading = false;
+    this.isGenerateLoading = false;
   }
 
   ngOnDestroy(): void {

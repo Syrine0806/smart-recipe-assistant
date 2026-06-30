@@ -28,6 +28,21 @@ export interface Recipe {
   aiReason?: string;
 }
 
+export interface GeneratedRecipe {
+  title: string;
+  description: string;
+  ingredients: string[];
+  instructions: string[];
+  cookTime: number;
+  prepTime: number;
+  servings: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  category: string;
+  calories: number;
+  tags: string[];
+  nutritionInfo?: NutritionInfo;
+}
+
 export interface RecipeFilter {
   search?: string;
   category?: string;
@@ -43,6 +58,13 @@ export interface RecipesResponse {
 
 export interface AISuggestionResponse {
   suggestions: Recipe[];
+  message: string;
+  ingredientsProvided: string[];
+  source: 'openai' | 'fallback';
+}
+
+export interface GeneratedRecipeResponse {
+  recipe: GeneratedRecipe;
   message: string;
   ingredientsProvided: string[];
   source: 'openai' | 'fallback';

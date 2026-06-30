@@ -155,26 +155,26 @@ IMPORTANT RULES:
 RECIPE DATABASE:
 `;
 
-function buildSuggestPrompt(ingredients, candidates) {
-  const candidateLines = candidates.map(c =>
-    `- [#${c.id}] ${c.title} (${c.matchScore}% match) | ` +
-    `Matched: ${c.matchedIngredients.join(', ')} | ` +
-    `Missing: ${c.missingIngredients.join(', ')} | ` +
-    `${c.calories}cal, ${c.difficulty}, ${c.cookTime + c.prepTime}min`
+function buildSuggestPrompt(ingredients, recipes) {
+  const catalog = recipes.map(r =>
+    `- [#${r.id}] ${r.title} | ${r.category} | ${r.difficulty} | ` +
+    `${r.prepTime + r.cookTime}min | ${r.calories}cal | ` +
+    `Ingredients: ${r.ingredients.join(', ')} | Tags: ${(r.tags || []).join(', ')}`
   ).join('\n');
 
-  return `You are a recipe recommendation engine. The user has these ingredients available:
+  return `You are a recipe recommendation engine for Smart Recipe Assistant.
+The user has these ingredients available:
 ${ingredients.join(', ')}
 
-Below are candidate recipes from our database, pre-scored by ingredient match percentage.
 Your job is to:
-1. Re-rank them by how practical they are to make with the user's ingredients (consider: are the missing ingredients common pantry staples? Is the recipe achievable with simple substitutions?)
-2. Select the best 6 (or fewer if less are viable). Only include recipes that are somewhat reasonable to make.
-3. For each selected recipe, write a brief reason (1-2 sentences) explaining the match quality and what the user would still need.
-4. Write a short overall message to the user (1-2 sentences, friendly tone).
+1. Recommend only recipes from the database catalog below. Never invent a database recipe.
+2. Consider ingredient fit, likely pantry staples, category variety, difficulty, time, calories, and practical substitutions.
+3. Pick the best 6 recipes, or fewer only if the catalog truly has fewer viable choices.
+4. For each recipe, explain why it is a good choice in 1 concise sentence.
+5. Write a short friendly message.
 
-CANDIDATES:
-${candidateLines}
+RECIPE CATALOG:
+${catalog}
 
 You MUST respond in this exact JSON format and nothing else:
 {
@@ -184,6 +184,110 @@ You MUST respond in this exact JSON format and nothing else:
   ],
   "message": "Great news! Here are recipes that work well with your ingredients."
 }`;
+}
+
+function buildGeneratedRecipePrompt(ingredients) {
+  return `Create one practical recipe using these available ingredients as the main inspiration:
+${ingredients.join(', ')}
+
+You may add common pantry staples such as salt, pepper, oil, spices, water, flour, or vinegar when needed.
+Keep the recipe realistic for a home cook and do not claim it exists in our database.
+
+You MUST respond in this exact JSON format and nothing else:
+{
+  "recipe": {
+    "title": "Recipe name",
+    "description": "One short appetizing description.",
+    "ingredients": ["ingredient with useful quantity", "ingredient with useful quantity"],
+    "instructions": ["Step 1", "Step 2", "Step 3"],
+    "prepTime": 10,
+    "cookTime": 20,
+    "servings": 2,
+    "difficulty": "easy",
+    "category": "dinner",
+    "calories": 450,
+    "tags": ["quick", "pantry"],
+    "nutritionInfo": { "protein": 20, "carbs": 45, "fat": 18, "fiber": 6 }
+  },
+  "message": "Here's a recipe idea built around your ingredients."
+}`;
+}
+
+function normalizeIngredientInput(ingredients) {
+  if (!Array.isArray(ingredients)) return [];
+  return ingredients
+    .map(i => (typeof i === 'string' ? i.trim() : ''))
+    .filter(Boolean);
+}
+
+function parseJsonResponse(raw) {
+  if (!raw || typeof raw !== 'string') throw new Error('Empty response from OpenAI');
+  return JSON.parse(raw);
+}
+
+function fallbackGeneratedRecipe(ingredients) {
+  const titleBase = ingredients.slice(0, 3).map(i =>
+    i.charAt(0).toUpperCase() + i.slice(1)
+  ).join(', ');
+
+  return {
+    title: `${titleBase || 'Pantry'} Skillet`,
+    description: 'A flexible home-style recipe built from your selected ingredients and simple pantry staples.',
+    ingredients: [
+      ...ingredients.map(i => `1 portion ${i}`),
+      '1 tablespoon olive oil',
+      'Salt and black pepper to taste',
+      'Optional herbs or spices to taste',
+    ],
+    instructions: [
+      'Wash, trim, and cut the ingredients into bite-sized pieces.',
+      'Heat olive oil in a pan over medium heat and cook firmer ingredients first.',
+      'Add the remaining ingredients and season with salt, pepper, and any preferred spices.',
+      'Cook until everything is tender and well combined, then serve warm.',
+    ],
+    prepTime: 10,
+    cookTime: 20,
+    servings: 2,
+    difficulty: 'easy',
+    category: 'dinner',
+    calories: 420,
+    tags: ['generated', 'pantry-friendly'],
+    nutritionInfo: { protein: 16, carbs: 42, fat: 18, fiber: 7 },
+  };
+}
+
+function sanitizeGeneratedRecipe(recipe) {
+  if (!recipe || typeof recipe !== 'object') {
+    throw new Error('Generated recipe is missing');
+  }
+
+  const difficulty = ['easy', 'medium', 'hard'].includes(recipe.difficulty)
+    ? recipe.difficulty
+    : 'easy';
+
+  const nutritionInfo = recipe.nutritionInfo && typeof recipe.nutritionInfo === 'object'
+    ? recipe.nutritionInfo
+    : {};
+
+  return {
+    title: String(recipe.title || 'Generated Recipe').trim(),
+    description: String(recipe.description || '').trim(),
+    ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients.map(String).filter(Boolean) : [],
+    instructions: Array.isArray(recipe.instructions) ? recipe.instructions.map(String).filter(Boolean) : [],
+    prepTime: Number.isFinite(Number(recipe.prepTime)) ? Math.max(0, Math.round(Number(recipe.prepTime))) : 0,
+    cookTime: Number.isFinite(Number(recipe.cookTime)) ? Math.max(0, Math.round(Number(recipe.cookTime))) : 0,
+    servings: Number.isFinite(Number(recipe.servings)) ? Math.max(1, Math.round(Number(recipe.servings))) : 1,
+    difficulty,
+    category: String(recipe.category || 'dinner').trim().toLowerCase(),
+    calories: Number.isFinite(Number(recipe.calories)) ? Math.max(0, Math.round(Number(recipe.calories))) : 0,
+    tags: Array.isArray(recipe.tags) ? recipe.tags.map(String).filter(Boolean) : [],
+    nutritionInfo: {
+      protein: Number.isFinite(Number(nutritionInfo.protein)) ? Math.max(0, Math.round(Number(nutritionInfo.protein))) : 0,
+      carbs: Number.isFinite(Number(nutritionInfo.carbs)) ? Math.max(0, Math.round(Number(nutritionInfo.carbs))) : 0,
+      fat: Number.isFinite(Number(nutritionInfo.fat)) ? Math.max(0, Math.round(Number(nutritionInfo.fat))) : 0,
+      fiber: Number.isFinite(Number(nutritionInfo.fiber)) ? Math.max(0, Math.round(Number(nutritionInfo.fiber))) : 0,
+    },
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -256,31 +360,19 @@ router.post('/chat', asyncHandler(async (req, res) => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 router.post('/suggest', asyncHandler(async (req, res) => {
-  const { ingredients } = req.body;
+  const provided = normalizeIngredientInput(req.body.ingredients);
 
-  if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+  if (provided.length === 0) {
     return res.status(400).json({ error: 'Provide a non-empty ingredients array' });
   }
 
-  const normalized = ingredients.map(i => i.toLowerCase().trim()).filter(Boolean);
-
-  // ── Step 1: local scoring (always runs — it's free and fast) ──
-  const rows = await prisma.recipe.findMany();
+  const normalized = provided.map(i => i.toLowerCase());
+  const rows = await prisma.recipe.findMany({ orderBy: { id: 'asc' } });
   const allRecipes = rows.map(toRecipe);
-  const scored = localScoreRecipes(allRecipes, normalized);
-
   const client = getClient();
 
-  // ── Candidate selection ──
-  // Any recipe with at least 1 matched ingredient is a candidate.
-  // Recipes have 7-13 ingredients, so 1 match on a 10-ingredient recipe = 10%.
-  // A fixed percentage threshold (e.g. 15%) blocks all single-ingredient searches.
-  const gptCandidates = scored
-    .filter(r => r.matchScore > 0)
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, 10);
-
-  if (!client || gptCandidates.length === 0) {
+  if (!client) {
+    const scored = localScoreRecipes(allRecipes, normalized);
     const suggestions = scored
       .filter(r => r.matchScore > 0)
       .sort((a, b) => b.matchScore - a.matchScore)
@@ -288,59 +380,58 @@ router.post('/suggest', asyncHandler(async (req, res) => {
 
     return res.json({
       suggestions,
-      message: fallbackSuggestMessage(suggestions, ingredients),
-      ingredientsProvided: ingredients,
+      message: fallbackSuggestMessage(suggestions, provided),
+      ingredientsProvided: provided,
       source: 'fallback',
     });
   }
 
-  // ── Step 2: GPT re-ranking ──
   try {
-    const prompt = buildSuggestPrompt(ingredients, gptCandidates);
-
     const completion = await client.chat.completions.create({
       model: MODEL,
-      messages: [{ role: 'system', content: prompt }],
-      max_tokens: 600,
-      temperature: 0.3,
+      messages: [{ role: 'system', content: buildSuggestPrompt(provided, allRecipes) }],
+      max_tokens: 700,
+      temperature: 0.25,
       response_format: { type: 'json_object' },
     });
 
-    const raw = completion.choices[0]?.message?.content;
-    if (!raw) throw new Error('Empty response from OpenAI');
-
-    const parsed = JSON.parse(raw);
+    const parsed = parseJsonResponse(completion.choices[0]?.message?.content);
 
     if (!parsed.rankings || !Array.isArray(parsed.rankings)) {
       throw new Error('Invalid rankings format from OpenAI');
     }
 
-    // Re-order candidates based on GPT's ranking and attach aiReason
+    const catalogById = new Map(allRecipes.map(recipe => [String(recipe.id), recipe]));
+    const used = new Set();
     const rankedSuggestions = [];
+
     for (const rank of parsed.rankings.slice(0, 6)) {
-      const candidate = gptCandidates.find(c => String(c.id) === String(rank.recipeId));
-      if (candidate) {
+      const recipeId = String(rank.recipeId || '').trim();
+      const candidate = catalogById.get(recipeId);
+
+      if (candidate && !used.has(recipeId)) {
+        used.add(recipeId);
         rankedSuggestions.push({
           ...candidate,
-          aiReason: rank.reason || '',
+          aiReason: String(rank.reason || '').trim(),
         });
       }
     }
 
-    // If GPT returned no usable rankings, fall through to local results
     if (rankedSuggestions.length === 0) {
-      throw new Error('GPT returned no valid rankings');
+      throw new Error('OpenAI returned no valid database recipe IDs');
     }
 
     return res.json({
       suggestions:         rankedSuggestions,
-      message:             parsed.message || fallbackSuggestMessage(rankedSuggestions, ingredients),
-      ingredientsProvided: ingredients,
+      message:             parsed.message || 'Here are database recipes chosen for your ingredients.',
+      ingredientsProvided: provided,
       source:              'openai',
     });
   } catch (err) {
     console.error('[AI Suggest] OpenAI error, falling back to local:', err.message);
 
+    const scored = localScoreRecipes(allRecipes, normalized);
     const suggestions = scored
       .filter(r => r.matchScore > 0)
       .sort((a, b) => b.matchScore - a.matchScore)
@@ -348,8 +439,61 @@ router.post('/suggest', asyncHandler(async (req, res) => {
 
     return res.json({
       suggestions,
-      message: fallbackSuggestMessage(suggestions, ingredients),
-      ingredientsProvided: ingredients,
+      message: fallbackSuggestMessage(suggestions, provided),
+      ingredientsProvided: provided,
+      source: 'fallback',
+    });
+  }
+}));
+
+// POST /api/ai/generate-recipe -- display-only AI recipe creation
+router.post('/generate-recipe', asyncHandler(async (req, res) => {
+  const provided = normalizeIngredientInput(req.body.ingredients);
+
+  if (provided.length === 0) {
+    return res.status(400).json({ error: 'Provide a non-empty ingredients array' });
+  }
+
+  const client = getClient();
+
+  if (!client) {
+    return res.json({
+      recipe: fallbackGeneratedRecipe(provided),
+      message: 'OpenAI is not configured, so here is a simple recipe idea you can adapt.',
+      ingredientsProvided: provided,
+      source: 'fallback',
+    });
+  }
+
+  try {
+    const completion = await client.chat.completions.create({
+      model: MODEL,
+      messages: [{ role: 'system', content: buildGeneratedRecipePrompt(provided) }],
+      max_tokens: 900,
+      temperature: 0.7,
+      response_format: { type: 'json_object' },
+    });
+
+    const parsed = parseJsonResponse(completion.choices[0]?.message?.content);
+    const recipe = sanitizeGeneratedRecipe(parsed.recipe);
+
+    if (recipe.ingredients.length === 0 || recipe.instructions.length === 0) {
+      throw new Error('Generated recipe is incomplete');
+    }
+
+    return res.json({
+      recipe,
+      message: parsed.message || 'Here is a fresh recipe idea based on your ingredients.',
+      ingredientsProvided: provided,
+      source: 'openai',
+    });
+  } catch (err) {
+    console.error('[AI Generate Recipe] OpenAI error, falling back to local:', err.message);
+
+    return res.json({
+      recipe: fallbackGeneratedRecipe(provided),
+      message: 'The AI recipe generator had trouble responding, so here is a simple recipe idea you can adapt.',
+      ingredientsProvided: provided,
       source: 'fallback',
     });
   }

@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { MealPlan, MealPlanDetail, MealPlanItem, MealPlansResponse, ShoppingListResponse } from '../models/meal-plan.model';
+import {
+  AiMealPlanResponse,
+  MealPlan,
+  MealPlanDetail,
+  MealPlanItem,
+  MealPlansResponse,
+  ShoppingListResponse,
+} from '../models/meal-plan.model';
 
 @Injectable({ providedIn: 'root' })
 export class MealPlanService {
@@ -20,6 +27,15 @@ export class MealPlanService {
 
   create(name: string, startDate: string, endDate: string): Observable<MealPlan> {
     return this.http.post<MealPlan>(this.api, { name, startDate, endDate });
+  }
+
+  generateAiPlan(data: {
+    goal: string;
+    startDate: string;
+    name?: string;
+    targetDailyCalories?: number;
+  }): Observable<AiMealPlanResponse> {
+    return this.http.post<AiMealPlanResponse>(`${this.api}/ai-generate`, data);
   }
 
   update(id: string, data: { name?: string; startDate?: string; endDate?: string }): Observable<MealPlan> {

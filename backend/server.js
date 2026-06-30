@@ -61,6 +61,7 @@ const server = app.listen(PORT, () => {
   console.log(`  PUT    /api/recipes/:id`);
   console.log(`  DELETE /api/recipes/:id`);
   console.log(`  POST   /api/ai/suggest`);
+  console.log(`  POST   /api/ai/generate-recipe`);
   console.log(`  POST   /api/ai/chat`);
   console.log(`  GET    /api/admin/stats`);
   console.log(`  GET    /api/admin/users`);
@@ -88,6 +89,7 @@ const server = app.listen(PORT, () => {
   console.log(`  GET    /api/meal-plans`);
   console.log(`  GET    /api/meal-plans/:id`);
   console.log(`  POST   /api/meal-plans`);
+  console.log(`  POST   /api/meal-plans/ai-generate`);
   console.log(`  PUT    /api/meal-plans/:id`);
   console.log(`  DELETE /api/meal-plans/:id`);
   console.log(`  POST   /api/meal-plans/:id/items`);

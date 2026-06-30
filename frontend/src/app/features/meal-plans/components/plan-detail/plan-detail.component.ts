@@ -233,6 +233,16 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
     return this.plan?.items?.length || 0;
   }
 
+  getDayCalories(day: DaySlot): number {
+    return this.mealTypes.reduce((total, type) => {
+      const meals = day.meals[type] || [];
+      return total + meals.reduce((mealTotal, item) => {
+        const calories = item.recipe?.calories || 0;
+        return mealTotal + (calories * item.servings);
+      }, 0);
+    }, 0);
+  }
+
   trackByIndex(index: number): number { return index; }
   trackByDayOfWeek(_: number, day: DaySlot): number { return day.dayOfWeek; }
   trackByItemId(_: number, item: MealPlanItem): string { return item.id; }

@@ -17,7 +17,7 @@
     <p>{{ message }}</p>
     <span *ngIf="source" class="source-badge" [class.source-gpt]="source === 'openai'">
       <mat-icon>{{ source === 'openai' ? 'psychology' : 'code' }}</mat-icon>
-      {{ source === 'openai' ? 'GPT Enhanced' : 'Basic Matching' }}
+      {{ source === 'openai' ? 'AI Recommended' : 'Basic Matching' }}
     </span>
   </div>
 
@@ -35,9 +35,12 @@
       [style.animation-delay]="(i * 80) + 'ms'"
     >
       <!-- Match score badge -->
-      <div class="match-badge" [class.high]="(recipe.matchScore ?? 0) >= 70">
+      <div class="match-badge" [class.high]="recipe.matchScore === undefined || recipe.matchScore >= 70">
         <mat-icon>auto_awesome</mat-icon>
-        {{ recipe.matchScore }}% match
+        <ng-container *ngIf="recipe.matchScore !== undefined; else aiPick">
+          {{ recipe.matchScore }}% match
+        </ng-container>
+        <ng-template #aiPick>AI pick</ng-template>
       </div>
 
       <img
@@ -81,8 +84,59 @@
   </div>
 </div>
 
+<!-- Generated recipe -->
+<div *ngIf="!isLoading && generatedRecipe" class="generated-container fade-in-up">
+
+  <div class="ai-message match-excellent">
+    <mat-icon>restaurant</mat-icon>
+    <p>{{ message }}</p>
+    <span *ngIf="source" class="source-badge" [class.source-gpt]="source === 'openai'">
+      <mat-icon>{{ source === 'openai' ? 'psychology' : 'code' }}</mat-icon>
+      {{ source === 'openai' ? 'AI Generated' : 'Fallback Idea' }}
+    </span>
+  </div>
+
+  <div class="provided-ingredients">
+    <span class="provided-label">Your ingredients:</span>
+    <mat-chip *ngFor="let ing of ingredientsProvided; trackBy: trackByIndex" class="provided-chip">{{ ing }}</mat-chip>
+  </div>
+
+  <div class="generated-card">
+    <div class="generated-header">
+      <span class="category-pill">{{ generatedRecipe.category | titlecase }}</span>
+      <h3>{{ generatedRecipe.title }}</h3>
+      <p>{{ generatedRecipe.description }}</p>
+    </div>
+
+    <div class="generated-stats">
+      <span class="stat"><mat-icon>schedule</mat-icon>{{ generatedRecipe.prepTime + generatedRecipe.cookTime }} min</span>
+      <span class="stat"><mat-icon>local_fire_department</mat-icon>{{ generatedRecipe.calories }} cal</span>
+      <span class="stat"><mat-icon>restaurant_menu</mat-icon>{{ generatedRecipe.servings }} servings</span>
+      <span class="stat"><mat-icon>speed</mat-icon>{{ generatedRecipe.difficulty | titlecase }}</span>
+    </div>
+
+    <div class="generated-section">
+      <h4><mat-icon>shopping_basket</mat-icon> Ingredients</h4>
+      <ul>
+        <li *ngFor="let ingredient of generatedRecipe.ingredients; trackBy: trackByIndex">{{ ingredient }}</li>
+      </ul>
+    </div>
+
+    <div class="generated-section">
+      <h4><mat-icon>format_list_numbered</mat-icon> Instructions</h4>
+      <ol>
+        <li *ngFor="let step of generatedRecipe.instructions; trackBy: trackByIndex">{{ step }}</li>
+      </ol>
+    </div>
+
+    <div class="generated-tags" *ngIf="generatedRecipe.tags.length">
+      <mat-chip *ngFor="let tag of generatedRecipe.tags; trackBy: trackByIndex">{{ tag }}</mat-chip>
+    </div>
+  </div>
+</div>
+
 <!-- No results -->
-<div *ngIf="!isLoading && suggestions.length === 0 && message" class="no-results fade-in-up">
+<div *ngIf="!isLoading && suggestions.length === 0 && !generatedRecipe && message" class="no-results fade-in-up">
   <div class="no-results-emoji">🤔</div>
   <p>{{ message }}</p>
   <button mat-raised-button color="primary" (click)="tryAgain.emit()">

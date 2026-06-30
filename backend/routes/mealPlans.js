@@ -2,12 +2,237 @@ const express      = require('express');
 const { prisma }   = require('../config/db');
 const asyncHandler = require('../middleware/asyncHandler');
 const authenticate = require('../middleware/authenticate');
+const { getClient, MODEL } = require('../config/openai');
 const router       = express.Router();
 
 // All meal-plan routes require authentication
 router.use(authenticate);
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const AI_MEAL_TYPES = ['breakfast', 'lunch', 'dinner'];
+
+function parseDateOnly(value) {
+  if (!value || typeof value !== 'string') return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return formatDateOnly(date) === value ? date : null;
+}
+
+function addDays(date, days) {
+  const copy = new Date(date);
+  copy.setUTCDate(copy.getUTCDate() + days);
+  return copy;
+}
+
+function formatDateOnly(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function parseJsonResponse(raw) {
+  if (!raw || typeof raw !== 'string') throw new Error('Empty response from OpenAI');
+  return JSON.parse(raw);
+}
+
+function buildAiMealPlanPrompt({
+  goal,
+  startDate,
+  endDate,
+  recipes,
+  targetDailyCalories,
+  calorieTolerance,
+  calorieFeedback,
+}) {
+  const catalog = recipes.map(r =>
+    `- [#${r.id}] ${r.title} | ${r.category} | ${r.difficulty} | ` +
+    `${r.prepTime + r.cookTime}min | ${r.calories}cal/serving | ` +
+    `Ingredients: ${r.ingredients.join(', ')} | Tags: ${(r.tags || []).join(', ')}`
+  ).join('\n');
+
+  const calorieTargetText = targetDailyCalories
+    ? `Target daily calories: ${targetDailyCalories} calories per day.
+Acceptable daily range: ${targetDailyCalories - calorieTolerance} to ${targetDailyCalories + calorieTolerance} calories.
+Recipe calories in the catalog are per serving. Daily total = sum(recipe calories per serving * that meal's servings).
+You must choose an integer servings value for every meal so each day lands inside the acceptable range.
+Every day must land inside the acceptable range.`
+    : 'No target daily calorie amount was provided; use the goal text to guide recipe selection.';
+
+  return `You generate saved weekly meal plans for Smart Recipe Assistant.
+Create a complete 7-day plan from ${startDate} through ${endDate}.
+User goal: ${goal}
+${calorieTargetText}
+${calorieFeedback || ''}
+
+Rules:
+- Use only recipe IDs from the database catalog below. Never invent a recipe ID.
+- Fill exactly breakfast, lunch, and dinner for each dayOfWeek 0 through 6.
+- dayOfWeek values are 0=Sunday, 1=Monday, 2=Tuesday, 3=Wednesday, 4=Thursday, 5=Friday, 6=Saturday.
+- Use mealType values exactly: breakfast, lunch, dinner.
+- Prefer variety, match the user's stated goal, and satisfy the calorie target when provided.
+- Choose servings per meal, not one global serving value. Use 1-6 integer servings per meal.
+- For bulking or high-calorie targets, increase servings and choose more calorie-dense recipes.
+
+RECIPE CATALOG:
+${catalog}
+
+You MUST respond in this exact JSON format and nothing else:
+{
+  "name": "Short weekly plan name",
+  "message": "One sentence explaining the plan.",
+  "items": [
+    { "dayOfWeek": 0, "mealType": "breakfast", "recipeId": "1", "servings": 2, "reason": "Why this fits" },
+    { "dayOfWeek": 0, "mealType": "lunch", "recipeId": "5", "servings": 2, "reason": "Why this fits" },
+    { "dayOfWeek": 0, "mealType": "dinner", "recipeId": "3", "servings": 1, "reason": "Why this fits" }
+  ]
+}`;
+}
+
+function validateAiMealPlanItems(items, recipes) {
+  if (!Array.isArray(items)) {
+    throw new Error('AI response is missing items');
+  }
+
+  if (items.length !== 21) {
+    throw new Error('AI response must include exactly 21 meal items');
+  }
+
+  const recipeIds = new Set(recipes.map(r => String(r.id)));
+  const seenSlots = new Set();
+  const normalized = [];
+
+  for (const item of items) {
+    const dayOfWeek = Number(item.dayOfWeek);
+    const mealType = String(item.mealType || '').toLowerCase();
+    const recipeIdString = String(item.recipeId || '').trim();
+    const itemServings = item.servings === undefined ? 1 : Number(item.servings);
+
+    if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) {
+      throw new Error(`Invalid dayOfWeek: ${item.dayOfWeek}`);
+    }
+
+    if (!AI_MEAL_TYPES.includes(mealType)) {
+      throw new Error(`Invalid mealType: ${item.mealType}`);
+    }
+
+    if (!recipeIds.has(recipeIdString)) {
+      throw new Error(`AI selected recipe ID ${recipeIdString || '(empty)'} which is not in the database`);
+    }
+
+    if (!Number.isInteger(itemServings) || itemServings < 1 || itemServings > 6) {
+      throw new Error(`Invalid servings for ${DAY_NAMES[dayOfWeek]} ${mealType}: ${item.servings}`);
+    }
+
+    const slot = `${dayOfWeek}:${mealType}`;
+    if (seenSlots.has(slot)) {
+      throw new Error(`Duplicate meal slot: ${slot}`);
+    }
+    seenSlots.add(slot);
+
+    normalized.push({
+      recipeId: parseInt(recipeIdString, 10),
+      dayOfWeek,
+      mealType,
+      servings: itemServings,
+    });
+  }
+
+  for (let day = 0; day <= 6; day++) {
+    for (const mealType of AI_MEAL_TYPES) {
+      const slot = `${day}:${mealType}`;
+      if (!seenSlots.has(slot)) {
+        throw new Error(`Missing meal slot: ${slot}`);
+      }
+    }
+  }
+
+  return normalized.sort((a, b) =>
+    a.dayOfWeek - b.dayOfWeek || AI_MEAL_TYPES.indexOf(a.mealType) - AI_MEAL_TYPES.indexOf(b.mealType)
+  );
+}
+
+function parseTargetDailyCalories(value) {
+  if (value === undefined || value === null || value === '') {
+    return { value: null, error: null };
+  }
+
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 800 || parsed > 5000) {
+    return { value: null, error: 'targetDailyCalories must be an integer between 800 and 5000' };
+  }
+
+  return { value: parsed, error: null };
+}
+
+function getCalorieTolerance(targetDailyCalories) {
+  return Math.max(200, Math.round(targetDailyCalories * 0.2));
+}
+
+function calculateDailyCalories(items, recipes) {
+  const recipeById = new Map(recipes.map(recipe => [recipe.id, recipe]));
+  const totals = DAY_NAMES.map((dayName, dayOfWeek) => ({ dayOfWeek, dayName, calories: 0 }));
+
+  for (const item of items) {
+    const recipe = recipeById.get(item.recipeId);
+    if (!recipe) continue;
+    totals[item.dayOfWeek].calories += Math.round((recipe.calories || 0) * item.servings);
+  }
+
+  return totals;
+}
+
+function calibrateServingsToTarget(items, recipes, targetDailyCalories) {
+  if (!targetDailyCalories) return items;
+
+  const recipeById = new Map(recipes.map(recipe => [recipe.id, recipe]));
+  const calibrated = items.map(item => ({ ...item }));
+
+  for (let day = 0; day <= 6; day++) {
+    const dayItems = AI_MEAL_TYPES
+      .map(mealType => calibrated.find(item => item.dayOfWeek === day && item.mealType === mealType))
+      .filter(Boolean);
+
+    if (dayItems.length !== 3) continue;
+
+    let bestCombo = dayItems.map(item => item.servings);
+    let bestDiff = Infinity;
+
+    for (let breakfastServings = 1; breakfastServings <= 6; breakfastServings++) {
+      for (let lunchServings = 1; lunchServings <= 6; lunchServings++) {
+        for (let dinnerServings = 1; dinnerServings <= 6; dinnerServings++) {
+          const servingsCombo = [breakfastServings, lunchServings, dinnerServings];
+          const calories = dayItems.reduce((total, item, index) => {
+            const recipe = recipeById.get(item.recipeId);
+            return total + ((recipe?.calories || 0) * servingsCombo[index]);
+          }, 0);
+          const diff = Math.abs(calories - targetDailyCalories);
+
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestCombo = servingsCombo;
+          }
+        }
+      }
+    }
+
+    dayItems.forEach((item, index) => {
+      item.servings = bestCombo[index];
+    });
+  }
+
+  return calibrated;
+}
+
+function getOutOfRangeDays(dailyCalories, targetDailyCalories, calorieTolerance) {
+  const min = targetDailyCalories - calorieTolerance;
+  const max = targetDailyCalories + calorieTolerance;
+  return dailyCalories.filter(day => day.calories < min || day.calories > max);
+}
+
+function formatDailyCalories(dailyCalories) {
+  return dailyCalories
+    .map(day => `${day.dayName}: ${day.calories}cal`)
+    .join(', ');
+}
 
 // ── Helper: format a meal plan for the API response ─────────────────────────
 function toMealPlan(p) {
@@ -124,6 +349,146 @@ router.post('/', asyncHandler(async (req, res) => {
   });
 
   res.status(201).json(toMealPlan(plan));
+}));
+
+// POST /api/meal-plans/ai-generate -- create a complete AI weekly plan
+router.post('/ai-generate', asyncHandler(async (req, res) => {
+  const userId = parseInt(req.user.userId);
+  const goal = typeof req.body.goal === 'string' ? req.body.goal.trim() : '';
+  const start = parseDateOnly(req.body.startDate);
+  const targetResult = parseTargetDailyCalories(req.body.targetDailyCalories);
+
+  if (!goal) {
+    return res.status(400).json({ error: 'goal is required' });
+  }
+
+  if (!start) {
+    return res.status(400).json({ error: 'startDate must be a valid YYYY-MM-DD date' });
+  }
+
+  if (targetResult.error) {
+    return res.status(400).json({ error: targetResult.error });
+  }
+
+  const client = getClient();
+  if (!client) {
+    return res.status(503).json({ error: 'OpenAI is required to generate a weekly meal plan' });
+  }
+
+  const recipes = await prisma.recipe.findMany({ orderBy: { id: 'asc' } });
+  if (recipes.length === 0) {
+    return res.status(409).json({ error: 'No recipes are available for meal planning' });
+  }
+
+  const end = addDays(start, 6);
+  const startDate = formatDateOnly(start);
+  const endDate = formatDateOnly(end);
+  let parsed;
+  let items;
+  let dailyCalories = [];
+  let calorieFeedback = '';
+  let lastError = null;
+  const targetDailyCalories = targetResult.value;
+  const calorieTolerance = targetDailyCalories ? getCalorieTolerance(targetDailyCalories) : null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const completion = await client.chat.completions.create({
+        model: MODEL,
+        messages: [{
+          role: 'system',
+          content: buildAiMealPlanPrompt({
+            goal,
+            startDate,
+            endDate,
+            recipes,
+            targetDailyCalories,
+            calorieTolerance,
+            calorieFeedback,
+          }),
+        }],
+        max_tokens: 1500,
+        temperature: 0.3,
+        response_format: { type: 'json_object' },
+      });
+
+      parsed = parseJsonResponse(completion.choices[0]?.message?.content);
+      items = validateAiMealPlanItems(parsed.items, recipes);
+      items = calibrateServingsToTarget(items, recipes, targetDailyCalories);
+      dailyCalories = calculateDailyCalories(items, recipes);
+
+      if (targetDailyCalories) {
+        const outOfRange = getOutOfRangeDays(dailyCalories, targetDailyCalories, calorieTolerance);
+        if (outOfRange.length > 0) {
+          lastError = new Error(
+            `Daily calories outside target ${targetDailyCalories} +/- ${calorieTolerance}: ${formatDailyCalories(dailyCalories)}`
+          );
+          calorieFeedback =
+            `\nPrevious attempt was rejected because daily calories were not close enough: ${formatDailyCalories(dailyCalories)}. ` +
+            `Regenerate the full plan with better recipe choices and per-meal servings so every day is between ` +
+            `${targetDailyCalories - calorieTolerance} and ${targetDailyCalories + calorieTolerance} calories.`;
+          continue;
+        }
+      }
+
+      lastError = null;
+      break;
+    } catch (err) {
+      lastError = err;
+      calorieFeedback = `\nPrevious attempt failed validation: ${err.message}. Return a corrected complete 21-item plan.`;
+    }
+  }
+
+  if (lastError) {
+    console.error('[AI Meal Plan] OpenAI returned an invalid plan:', lastError.message);
+    return res.status(502).json({
+      error: 'AI could not generate a meal plan close enough to the calorie target. Try a different calorie target or a clearer goal.',
+      details: lastError.message,
+    });
+  }
+
+  const fallbackName = `AI Meal Plan ${startDate}`;
+  const requestedName = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+  const aiName = String(parsed.name || '').trim();
+  const planName = (requestedName || aiName || fallbackName).slice(0, 255);
+
+  const created = await prisma.$transaction(async tx => {
+    const plan = await tx.mealPlan.create({
+      data: {
+        userId,
+        name: planName,
+        startDate: start,
+        endDate: end,
+      },
+    });
+
+    await tx.mealPlanItem.createMany({
+      data: items.map(item => ({
+        ...item,
+        mealPlanId: plan.id,
+      })),
+    });
+
+    return tx.mealPlan.findUnique({
+      where: { id: plan.id },
+      include: {
+        items: {
+          include: { recipe: true },
+          orderBy: [{ dayOfWeek: 'asc' }, { mealType: 'asc' }],
+        },
+      },
+    });
+  });
+
+  res.status(201).json({
+    ...toMealPlan(created),
+    items: created.items.map(toMealPlanItem),
+    message: parsed.message || 'Your AI weekly meal plan has been created.',
+    targetDailyCalories,
+    calorieTolerance,
+    dailyCalories,
+    source: 'openai',
+  });
 }));
 
 // ── PUT /api/meal-plans/:id ──────────────────────────────────────────────────

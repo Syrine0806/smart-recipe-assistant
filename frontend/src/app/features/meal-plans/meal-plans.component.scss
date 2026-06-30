@@ -6,6 +6,12 @@
     mat-icon { font-size: 2rem; width: 2rem; height: 2rem; color: var(--primary); }
   }
   &__sub { margin: 4px 0 16px; color: var(--text-secondary); font-size: 0.95rem; }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 }
 
 .loading-row { display: flex; justify-content: center; padding: 60px 0; }
@@ -29,6 +35,33 @@
   grid-template-columns: 1fr 1fr 1fr;
   gap: 0 16px;
   @media (max-width: 700px) { grid-template-columns: 1fr; }
+}
+
+.ai-create-card {
+  border-top: 4px solid var(--primary);
+}
+
+.ai-create-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 0 16px;
+
+  .goal-field {
+    grid-row: span 2;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr 1fr;
+
+    .goal-field {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .plans-grid {

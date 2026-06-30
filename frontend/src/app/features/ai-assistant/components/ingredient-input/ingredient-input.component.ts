@@ -1,6 +1,4 @@
-import {
-  Component, Output, EventEmitter, OnInit, OnDestroy
-} from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { MatChipInputEvent } from '@angular/material/chips';
@@ -11,8 +9,8 @@ import { MatChipInputEvent } from '@angular/material/chips';
   styleUrls: ['./ingredient-input.component.scss']
 })
 export class IngredientInputComponent {
-  /** Emitted when user submits the ingredient list */
-  @Output() ingredientsSubmitted = new EventEmitter<string[]>();
+  @Output() databaseRecommendationsRequested = new EventEmitter<string[]>();
+  @Output() generatedRecipeRequested = new EventEmitter<string[]>();
 
   readonly separatorKeyCodes = [ENTER, COMMA] as const;
   ingredients: string[] = [];
@@ -47,9 +45,15 @@ export class IngredientInputComponent {
     this.ingredients = [];
   }
 
-  submit(): void {
+  recommendFromDatabase(): void {
     if (this.ingredients.length > 0) {
-      this.ingredientsSubmitted.emit([...this.ingredients]);
+      this.databaseRecommendationsRequested.emit([...this.ingredients]);
+    }
+  }
+
+  createGeneratedRecipe(): void {
+    if (this.ingredients.length > 0) {
+      this.generatedRecipeRequested.emit([...this.ingredients]);
     }
   }
 
